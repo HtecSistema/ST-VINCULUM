@@ -349,7 +349,9 @@ function fecharPrimeiroAcesso(){ document.getElementById("box-primeiro-acesso").
 function abrirCadastroNovo(){ fecharPrimeiroAcesso(); fecharNovoAluno(); fecharMaster(); fecharMasterLista(); abrirAvisoEntradaPendente(); }
 function fecharCadastroNovo(){ document.getElementById('box-cadastro-novo').style.display='none'; document.getElementById('link-cadastro-novo').style.display='flex'; document.getElementById('link-primeiro').style.display='flex'; document.getElementById('link-novo-aluno').style.display='flex'; document.getElementById('nome').readOnly = true; document.getElementById('nome').style.background = "#0F172A"; document.getElementById('nome').style.color = "#F1F5F9"; document.getElementById('nome').style.border = "1px solid #334155"; document.getElementById('nome').placeholder = "NOME COMPLETO"; document.getElementById('lista-nomes-pendentes').style.display='none'; document.getElementById('resultado-cadastro-novo').innerHTML=''; modoPreCadastro = false; let v=document.getElementById('matricula').value.replace(/\D/g,'').padStart(5,'0'); if(["00425","00001","05722"].includes(v)){ document.getElementById("link-master").style.display="flex"; document.getElementById("sep-master").style.display="block"; } if(["00425","00001","05722","05891"].includes(v)){ document.getElementById("link-masterlista").style.display="flex"; document.getElementById("sep-masterlista").style.display="block"; } }
 
-function abrirNovoAluno(){ fecharPrimeiroAcesso(); fecharCadastroNovo(); fecharMaster(); fecharMasterLista(); modoNovoAluno = true; modoPreCadastro = false; document.getElementById('box-novo-aluno').style.display='block'; document.getElementById('link-novo-aluno').style.display='none'; document.getElementById('link-primeiro').style.display='none'; document.getElementById('link-cadastro-novo').style.display='none'; document.getElementById('link-master').style.display='none'; document.getElementById('link-masterlista').style.display='none'; document.getElementById('sep-master').style.display='none'; document.getElementById('sep-masterlista').style.display='none'; document.getElementById('novaMatricula').value = document.getElementById('matricula').value; document.getElementById('novoNome').value = ""; let cpfEl = document.getElementById('novoCpf'); if(cpfEl) cpfEl.value = ""; let congEl = document.getElementById('novoCongregacao'); if(congEl) congEl.value = ""; carregarCongregacoes(); document.getElementById('resultado-novo-aluno').innerHTML = ""; document.getElementById('erro-login').style.display='none'; let lista = document.getElementById('novoCodpoint') || document.getElementById('listaCodpoint') || document.getElementById('codpoint') || document.querySelector('input[placeholder*="TRAVADA"]'); if(lista){ lista.disabled = false; lista.readOnly = false; lista.removeAttribute('disabled'); lista.placeholder = 'LISTA CODPOINT - LOCALIZE O SEU NOME'; } }
+function abrirNovoAluno(){ fecharPrimeiroAcesso(); fecharCadastroNovo(); fecharMaster(); fecharMasterLista(); modoNovoAluno = true; modoPreCadastro = false; document.getElementById('box-novo-aluno').style.display='block'; document.getElementById('link-novo-aluno').style.display='none'; document.getElementById('link-primeiro').style.display='none'; document.getElementById('link-cadastro-novo').style.display='none'; document.getElementById('link-master').style.display='none'; document.getElementById('link-masterlista').style.display='none'; document.getElementById('sep-master').style.display='none'; document.getElementById('sep-masterlista').style.display='none'; document.getElementById('novaMatricula').value = document.getElementById('matricula').value; document.getElementById('novoNome').value = ""; let cpfEl = document.getElementById('novoCpf'); if(cpfEl) cpfEl.value = ""; let congEl = document.getElementById('novoCongregacao'); if(congEl) congEl.value = ""; 
+
+carregarCongregacoes(); document.getElementById('resultado-novo-aluno').innerHTML = ""; document.getElementById('erro-login').style.display='none'; let lista = document.getElementById('novoCodpoint') || document.getElementById('listaCodpoint') || document.getElementById('codpoint') || document.querySelector('input[placeholder*="TRAVADA"]'); if(lista){ lista.disabled = false; lista.readOnly = false; lista.removeAttribute('disabled'); lista.placeholder = 'LISTA CODPOINT - LOCALIZE O SEU NOME'; } }
 
 
 
@@ -488,18 +490,21 @@ async function gerarRelatorioZap(){
 }
 async function salvarPreCadastro(){ let mat=(document.getElementById('matricula').value||'').trim().padStart(5,'0'); let nome=(document.getElementById('nome').value||'').trim(); let cpfRaw=(document.getElementById('cpfPendente').value||'').trim(); let cpf = cpfRaw.replace(/\D/g,''); let resDiv=document.getElementById('resultado-cadastro-novo'); if(!mat || mat=="00000"){ resDiv.innerHTML="<div style='color:#ef4444'>Digite a matrícula ou clique na lista, conforme o seu nome. Se haver mais de uma matricula, escolha a correta</div>"; return; } if(!nome){ resDiv.innerHTML="<div style='color:#ef4444'>Selecione um nome da lista</div>"; return; } if(!cpf){ resDiv.innerHTML="<div style='color:#ef4444'>Digite o CPF - obrigatório</div>"; return; } if(!validarCPF(cpf)){ resDiv.innerHTML="<div style='color:#ef4444'>CPF inválido. Digite CPF válido com 11 dígitos</div>"; return; } if(cacheDados.length===0){ resDiv.innerHTML="⏳ Verificando duplicidade de CPF..."; try{ let rD=await apiGet('todos'); cacheDados=rD.data||[]; }catch(e){} } let duplicado = cacheDados.find(x=>{ let c = String(x.CPF||x.cpf||x.K||x.k||'').replace(/\D/g,''); return c && c===cpf; }); if(duplicado){ let matDup = String(duplicado.Matricula||duplicado.MATRICULA||'').padStart(5,'0'); let nomeDup = duplicado.Nome||duplicado.NOME||''; resDiv.innerHTML=`<div style='padding:10px;background:rgba(239,68,68,0.1);border:1px solid #334155;border-radius:8px;color:#f87171;text-align:center'>❌ CPF JÁ CADASTRADO!<br><br>CPF ${cpfRaw} já existe em DADOS<br>Mat: ${matDup} - ${nomeDup}<br><br>Não pode duplicar</div>`; return; } resDiv.innerHTML="⏳ Salvando dados e removendo de Pendentes..."; try{ let r = await apiGet('migrarPendente',{matricula:mat, cpf:cpf, cpfFormatado:cpfRaw}); if(r.result=="ok"){ localStorage.setItem('tipo_acesso','laranja'); resDiv.innerHTML=`<div style='padding:10px;background:rgba(34,197,94,0.1);border:1px solid #334155;border-radius:8px;text-align:center'><b style='color:#22c55e'>✅ Salvo!</b><br>Matrícula ${mat} Migrada para o Sistema<br>CPF: ${cpfRaw} salvo<br>Código: ${r.codigo||''} | Senha: ${r.senha||''}<br>Seu nome foi excluido de Pendentes<br><br>Fecha a janela e vai em login para acessar o sistema</div>`; cachePendentes = cachePendentes.filter(x=> String(x.Matricula||x.B||'').padStart(5,'0')!==mat); mostrarListaPendentes(cachePendentes); cacheDados = []; document.getElementById('cpfPendente').value=""; }else{ resDiv.innerHTML=`<div style='color:#ef4444'>❌ Erro: ${r.msg||'Não foi possível migrar'}</div>`; } }catch(e){ resDiv.innerHTML=`<div style='color:#ef4444'>❌ Erro: ${e.message}</div>`; } }
 
-
 async function salvarNovoAluno(){
 
-  // CONGREGAÇÃO OBRIGATÓRIA
+  // TRAVA SE CHECKBOX ESTIVER LIMPO
   let congInput = document.getElementById('novoCongregacao');
-  let congVal = congInput ? congInput.value.toUpperCase().trim() : '';
+  let checkCong = document.getElementById('checkCong');
   let erroCong = document.getElementById('erroCongregacao');
-  if(!congVal){
+  if(!checkCong || !checkCong.checked || !congregacaoValida){
     if(congInput){ congInput.style.borderColor = '#f87171'; congInput.focus(); }
-    if(erroCong){ erroCong.style.display = 'block'; erroCong.innerHTML = '⚠️ Congregação é obrigatória. Selecione uma da lista.'; }
-    return;
+    setCheckCong(false);
+    if(erroCong){ erroCong.style.display = 'block'; erroCong.innerHTML = '⚠️ Essa congregação não existe. Selecione uma da lista.'; }
+    return; // NÃO SALVA
   }
+
+  let congVal = congregacaoValida; // USA O VALOR VALIDADO PELO CHECKBOX, NÃO REDECLARA NADA
+
   let mat = (document.getElementById('novaMatricula').value||'').trim().padStart(5,'0');
   let resDivInicio = document.getElementById('resultado-novo-aluno');
   if(resDivInicio && resDivInicio.innerHTML.includes('CADASTRADO!')){
@@ -518,6 +523,7 @@ async function salvarNovoAluno(){
     document.getElementById('novoZap').focus();
     return;
   }
+
   document.getElementById('novoZap').style.borderColor='#334155';
   if(mat=="00000" ||!mat){ resDiv.innerHTML="<div style='color:#ef4444'>Digite a matrícula</div>"; return; }
   let palavras = nome.split(' ').filter(p=>p.trim().length>1);
@@ -612,16 +618,18 @@ async function gerarAcesso(mat){
 async function salvarAlunoProvisorio(){
   // === INICIO ADAPTADO - só os 3 campos ===
 
-  // CONGREGAÇÃO OBRIGATÓRIA
+  // TRAVA SE CHECKBOX ESTIVER LIMPO
   let congInput = document.getElementById('novoCongregacao');
-  let congVal = congInput ? congInput.value.toUpperCase().trim() : '';
+  let checkCong = document.getElementById('checkCong');
   let erroCong = document.getElementById('erroCongregacao');
-  if(!congVal){
+  if(!checkCong || !checkCong.checked || !congregacaoValida){
     if(congInput){ congInput.style.borderColor = '#f87171'; congInput.focus(); }
-    if(erroCong){ erroCong.style.display = 'block'; erroCong.innerHTML = '⚠️ Congregação é obrigatória. Selecione uma da lista.'; }
-    return;
+    setCheckCong(false);
+    if(erroCong){ erroCong.style.display = 'block'; erroCong.innerHTML = '⚠️ Essa congregação não existe. Selecione uma da lista.'; }
+    return; // NÃO SALVA
   }
 
+  let congVal = congregacaoValida;
 
   let nome = (document.getElementById('pesquisaNome').value||'').toUpperCase().replace(/\s+/g,' ').trim();
   let zap = (document.getElementById('novoZap').value||'').trim();
@@ -1071,6 +1079,13 @@ document.getElementById('pesquisaNome').addEventListener('input', function(){
 
 
 function limparNovoAluno(){
+
+  document.getElementById('novoCongregacao').value = '';
+  congregacaoValida = '';
+  setCheckCong(false);
+  document.getElementById('listaCongregacoes').innerHTML = '';
+  document.getElementById('erroCongregacao').style.display = 'none';
+
   ['pesquisaNome','novoNome','novaMatricula','novoZap','novoCpf'].forEach(function(id){
     var el = document.getElementById(id);
     if(el){ el.value=''; el.style.borderColor=''; }
@@ -1264,12 +1279,18 @@ async function salvarEsqueciSenhaNovo(){
 let cacheCongregacoes = [];
 let congregacaoValida = '';
 
+function setCheckCong(ok){
+  let chk = document.getElementById('checkCong');
+  if(chk) chk.checked = !!ok;
+}
+
 function carregarCongregacoes(){
   let inp = document.getElementById('novoCongregacao');
   let box = document.getElementById('listaCongregacoes');
   let erro = document.getElementById('erroCongregacao');
   if(!inp || !box) return;
   congregacaoValida = '';
+  setCheckCong(false);
   inp.value = '';
   box.innerHTML = '';
   if(erro) erro.style.display='none';
@@ -1282,7 +1303,11 @@ function carregarCongregacoes(){
 
   inp.oninput = function(){
     let q = this.value.toUpperCase().trim();
-    congregacaoValida = '';
+    // DIGITOU / APAGOU / LIMPOU = LIMPA O CHECK
+    if(q !== congregacaoValida){
+      congregacaoValida = '';
+      setCheckCong(false);
+    }
     if(erro) erro.style.display='none';
     inp.style.borderColor = '#334155';
     if(q.length < 1){ box.innerHTML=''; return; }
@@ -1291,43 +1316,39 @@ function carregarCongregacoes(){
       if(cacheCongregacoes[i].toUpperCase().indexOf(q) !== -1) ach.push(cacheCongregacoes[i]);
     }
     if(!ach.length){ box.innerHTML=''; return; }
-    // IGUAL A PRINT - lista bonitinha
     box.innerHTML = `<div style='max-height:220px;overflow:auto;background:#0F172A;border:1px solid #334155;border-radius:8px;margin-top:4px'>${ach.map(o=>`<div class="item-cong" onclick="escolherCongregacao('${o.replace(/'/g,' ')}')">${o}</div>`).join('')}</div>`;
   };
 
-  // AO SAIR DO CAMPO - SE NÃO EXISTE, LIMPA E AVISA
   inp.onblur = function(){
     setTimeout(()=>{
       let v = inp.value.toUpperCase().trim();
-      if(!v) return;
+      if(!v){
+        congregacaoValida = '';
+        setCheckCong(false);
+        return;
+      }
       let existe = cacheCongregacoes.map(c=>c.toUpperCase()).includes(v);
       if(!existe || v !== congregacaoValida){
         inp.value = '';
         congregacaoValida = '';
+        setCheckCong(false);
         box.innerHTML = '';
         inp.style.borderColor = '#f87171';
         if(erro){
           erro.style.display='block';
           erro.innerHTML = '⚠️ Essa congregação não existe. Selecione uma da lista.';
         }
-        inp.focus();
       }
     }, 200);
   };
 }
 
 function escolherCongregacao(nome){
-  document.getElementById('novoCongregacao').value = nome.toUpperCase();
+  let inp = document.getElementById('novoCongregacao');
+  inp.value = nome.toUpperCase();
   congregacaoValida = nome.toUpperCase();
+  setCheckCong(true); // CLICOU NA LISTA = MARCA O CHECKBOX
   document.getElementById('listaCongregacoes').innerHTML = '';
   document.getElementById('erroCongregacao').style.display='none';
-  document.getElementById('novoCongregacao').style.borderColor = '#334155';
+  inp.style.borderColor = '#334155';
 }
-
-function escolherCongregacao(nome){
-  document.getElementById('novoCongregacao').value = nome.toUpperCase();
-  congregacaoValida = nome.toUpperCase();
-  document.getElementById('listaCongregacoes').innerHTML = '';
-  document.getElementById('erroCongregacao').style.display='none';
-  document.getElementById('novoCongregacao').style.borderColor = '#334155';
-}s
