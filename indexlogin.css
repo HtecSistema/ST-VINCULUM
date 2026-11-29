@@ -175,3 +175,21 @@ button.menu-btn.ativo{background:#3B82F6; color:white; border-color:#3B82F6; box
   background:#1E293B;
   color:#fff;
 }
+
+/* CHECKBOX CONGREGAÇÃO */
+#checkCong{
+  width:22px !important;
+  height:22px !important;
+  min-width:22px !important;
+  min-height:22px !important;
+  margin:0 !important;
+  padding:0 !important;
+  accent-color:#22c55e;
+  flex-shrink:0;
+  cursor:default;
+  border-radius:4px;
+}
+#checkCong:disabled{
+  opacity:1;
+  cursor:default;
+}
