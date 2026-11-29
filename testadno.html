@@ -70,7 +70,13 @@ td.r{text-align:right}
     <div class="filters">
       <input id="fMat" placeholder="Matrícula" style="width:100px" inputmode="numeric">
       <input id="fNome" placeholder="Nome">
-      <input id="fCong" placeholder="Congregação">
+
+<div style="position:relative">
+<input id="fCong" placeholder="Congregação" autocomplete="off" style="width:280px">
+
+<div id="dropCong" style="display:none;position:absolute;top:100%;left:0;z-index:50;background:#fff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.18);width:620px;max-height:420px;overflow:auto;margin-top:6px"></div>
+</div>
+
       <select id="fSexo"><option value="">Sexo (todos)</option><option value="MASCULINO">Masculino</option><option value="FEMININO">Feminino</option><option value="M">M</option><option value="F">F</option></select>
       <select id="fStatus"><option value="">Status (todos)</option><option value="falta">🔴 Em Dados de Tetes</option><option value="ambos">🟢 Cadastro Testes</option></select>
       <input id="q" placeholder="Busca geral...">
@@ -80,7 +86,7 @@ td.r{text-align:right}
   </div>
   <div class="progress"><i id="pbar"></i></div>
   <div class="tabs">
-    <button class="tab ativo" id="tabAmbas" onclick="setModo('ambas')">📊 Cadasstros e Testes</button>
+    <button class="tab ativo" id="tabAmbas" onclick="setModo('ambas')">📊 Cadastros e Testes</button>
     <button class="tab" id="tabDados" onclick="setModo('dados')">📘 Cadastro Vinculum</button>
     <button class="tab" id="tabRel" onclick="setModo('rel')">📕 Resultado Geral</button>
     <button class="tab" id="tabFalta" onclick="setModo('falta')">🔴 Desistente</button>
@@ -117,6 +123,7 @@ td.r{text-align:right}
 <script>
 const URL_APP = "https://script.google.com/macros/s/AKfycbz2phEY97FZOsloQriNH9i0cWQ0Qex0PAr02jbL18qZHjHwnTtOB4tRcwJRIQbHjMYC/exec";
 let listaDados=[], listaRel=[], modo='ambas';
+let _CONG_SELECIONADA = '';
 let SELECIONADOS = new Map();
 let LINHAS_ATUAIS = [];
 function setModo(m){ modo=m; SELECIONADOS.clear(); document.getElementById('selAll').checked=false; atualizarContador(); document.querySelectorAll('.tab').forEach(b=>b.classList.remove('ativo')); document.getElementById(m==='ambas'?'tabAmbas':m==='dados'?'tabDados':m==='rel'?'tabRel':'tabFalta').classList.add('ativo'); aplicarFiltro(); window.scrollTo({top:0,behavior:'smooth'}); }
@@ -128,9 +135,45 @@ async function carregar(forcar){
     const j=await r.json(); listaDados=j.listaDados||[]; listaRel=j.listaRelTodos||[];
     document.getElementById('pbar').style.width='100%'; document.getElementById('status').textContent='Ao vivo';
     document.getElementById('foot').textContent='DADOS: '+listaDados.length+' | RELTODOS: '+listaRel.length;
+    atualizarListaCongregacao();
     aplicarFiltro();
   }catch(e){ document.getElementById('status').textContent='ERRO: '+e.message; }
 }
+
+
+
+function atualizarListaCongregacao(){
+  const drop = document.getElementById('dropCong');
+  if(!drop) return;
+  const todas = [];
+  [...listaDados, ...listaRel].forEach(item=>{
+    if(!item || typeof item === 'string') return;
+    const c = String(item.congregacao || item.Congregacao || '').trim().toUpperCase();
+    if(c) todas.push(c);
+  });
+  window._CONGS = [...new Set(todas)].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  drop.style.display='none';
+}
+
+function desenharDropCong(texto){
+  const drop = document.getElementById('dropCong');
+  const lista = (window._CONGS || []).filter(c => c.toLowerCase().includes((texto||'').toLowerCase()));
+  if(!lista.length){ drop.style.display='none'; return; }
+  drop.innerHTML = lista.map(c => {
+    const sel = (c === _CONG_SELECIONADA) ? 'background:#dbeafe;border-left:4px solid #2563eb;color:#1e40af' : '';
+    const check = (c === _CONG_SELECIONADA) ? '✓ ' : '';
+    return `<div onclick="escolherCong('${c.replace(/'/g,"\\'")}')" style="padding:14px 16px;border-bottom:1px solid #f1f5f9;font-size:15px;font-weight:700;cursor:pointer;line-height:1.4;${sel}">${check}${c}</div>`;
+  }).join('');
+}
+
+function escolherCong(c){
+  _CONG_SELECIONADA = c;
+  document.getElementById('fCong').value = c;
+  aplicarFiltro();
+  document.getElementById('dropCong').style.display='none';
+}
+
+
 function aplicarFiltro(){
   const q=(document.getElementById('q').value||'').toLowerCase().trim();
   const fMat=(document.getElementById('fMat').value||'').trim();
@@ -228,8 +271,14 @@ function atualizarContador(){
   const el = document.getElementById('selCount');
   if(el) el.textContent = SELECIONADOS.size;
 }
-function limparFiltros(){ ['fMat','fNome','fCong','q'].forEach(id=>document.getElementById(id).value=''); document.getElementById('fSexo').value=''; document.getElementById('fStatus').value=''; aplicarFiltro(); }
+
+function limparFiltros(){
+  _CONG_SELECIONADA = '';
+  const d = document.getElementById('dropCong'); if(d) d.style.display='none';
+  ['fMat','fNome','fCong','q'].forEach(id=>document.getElementById(id).value='');
+ document.getElementById('fSexo').value=''; document.getElementById('fStatus').value=''; aplicarFiltro(); }
 function copiar(){ const falta=listaRel.filter(x=>!x.emDados).map(x=>x.mat); if(!falta.length) return alert('Nada pra copiar'); navigator.clipboard.writeText(falta.join("\n")).then(()=>alert('Copiado! '+falta.length)); }
+
 function montarGraficos(linhasFiltradas, soDadosTotalGlobal){
   const temFiltro = (document.getElementById('fMat').value||'').trim()!=='' || (document.getElementById('fNome').value||'').trim()!=='' || (document.getElementById('fCong').value||'').trim()!=='' || (document.getElementById('q').value||'').trim()!=='' || (document.getElementById('fSexo').value||'')!=='' || (document.getElementById('fStatus').value||'')!=='';
   let ativos, desist, soDados;
@@ -267,7 +316,24 @@ function montarGraficos(linhasFiltradas, soDadosTotalGlobal){
     let b3=document.getElementById('gBarEmTestes'); if(b3) b3.style.width=Math.round(qEmTestes/totalBase*100)+'%';
   }catch(e){}
 }
-['fMat','fNome','fCong','q'].forEach(id=>document.getElementById(id).addEventListener('input',aplicarFiltro));
+
+['fMat','fNome','q'].forEach(id=>document.getElementById(id).addEventListener('input',aplicarFiltro));
+document.getElementById('fCong').addEventListener('input', e=>{
+  if(!e.target.value.trim()){
+    document.getElementById('dropCong').style.display='none';
+    aplicarFiltro();
+    return;
+  }
+  desenharDropCong(e.target.value);
+  document.getElementById('dropCong').style.display='block';
+  aplicarFiltro();
+});
+document.addEventListener('click', e=>{
+  if(!e.target.closest('#fCong') && !e.target.closest('#dropCong')){
+    document.getElementById('dropCong').style.display='none';
+  }
+});
+
 document.getElementById('fSexo').addEventListener('change',aplicarFiltro);
 document.getElementById('fStatus').addEventListener('change',aplicarFiltro);
 document.getElementById('selAll')?.addEventListener('change', (e)=>{
@@ -292,7 +358,8 @@ document.getElementById('btnRelatorio')?.addEventListener('click', ()=>{
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF('l','mm','a4');
   doc.setFont('helvetica','bold'); doc.setFontSize(12);
-  doc.text('RELATORIO VINCULUM', 14, 10);
+   let titulo = modo==='falta' ? 'RELATORIO ACOMPANHAMENTO DESISTENTE' : modo==='rel' ? 'RELATORIO ACOMPANHAMENTO RESULTADO GERAL' : modo==='dados' ? 'RELATORIO ACOMPANHAMENTO CADASTRO VINCULUM' : 'RELATORIO ACOMPANHAMENTO CADASTROS E TESTES';
+  doc.text(titulo, 14, 10);
   doc.setFontSize(9); doc.setFont('helvetica','normal');
   const dataHora = new Date().toLocaleString('pt-BR');
   let dados = Array.from(SELECIONADOS.values()).filter(Boolean);
@@ -324,7 +391,7 @@ document.getElementById('btnRelatorio')?.addEventListener('click', ()=>{
       + String(agora.getSeconds()).padStart(2,'0');
 
   const cong = (document.getElementById('fCong')?.value || '').trim();
-  const prefixo = (cong ? cong + ' - ' : '') + 'Relatorio acompanhamento ' + ts;
+    const prefixo = (cong ? cong + ' - ' : '') + titulo + ' ' + ts;
 
   let linhaInfo = `${prefixo} | Data: ${dataHora} | Total: ${dados.length} | Ativos: ${qAtivos} | Desistentes: ${qDesist} | So Inscrito: ${qSoDados}`;
   if(matFiltroPad) linhaInfo = `${prefixo} | Matricula: ${matFiltroPad} | Data: ${dataHora} | Total: ${dados.length}`;
@@ -394,7 +461,7 @@ document.getElementById('btnRelatorio')?.addEventListener('click', ()=>{
   doc.text('Assinatura', 145, finalY+6, {align:'center'});
 
 
-  const nomeArquivo = (cong ? cong + ' ' : '') + 'Relatorio acompanhamento ' + ts + '.pdf';
+    const nomeArquivo = (cong ? cong + ' ' : '') + titulo + ' ' + ts + '.pdf';
   doc.save(nomeArquivo);
 });
 carregar(false);
