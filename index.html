@@ -144,12 +144,14 @@
 <!-- CONGREGAÇÃO -->
 <div style="margin-bottom:12px;">
   <label style="font-size:11px;font-weight:700;color:#F1F5F9;display:block;margin-bottom:6px">CONGREGAÇÃO * Obrigatório</label>
-  <input type="text" id="novoCongregacao" placeholder="DIGITE PARA PESQUISAR..." autocomplete="off"
-    style="background:#0F172A;color:#F1F5F9;border:1px solid #334155;border-radius:10px;padding:12px;width:100%;font-size:14px">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <input type="text" id="novoCongregacao" placeholder="DIGITE PARA PESQUISAR..." autocomplete="off"
+      style="background:#0F172A;color:#F1F5F9;border:1px solid #334155;border-radius:10px;padding:12px;width:100%;font-size:14px">
+    <input type="checkbox" id="checkCong" disabled style="width:22px;height:22px;accent-color:#22c55e;flex-shrink:0;margin:0;cursor:default;">
+  </div>
   <div id="listaCongregacoes"></div>
   <div id="erroCongregacao" style="display:none;color:#f87171;font-size:12px;margin-top:6px;font-weight:600"></div>
 </div>
-
 
     <!-- 3 - MATRICULA PEQUENA + NOME DO ALUNO MAIOR -->
     <div style="display:flex; gap:8px; margin-bottom:12px;">
