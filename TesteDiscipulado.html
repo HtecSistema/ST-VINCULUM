@@ -155,17 +155,24 @@ function mostrarAvisoAntesAbrir(linkFinal){
 // ===== REGRA: 1) TFEITOS, 2) LIBERACAO =====
 // Se já achou no tfeitos = REALIZADO, nem olha liberacao.
 // Se não achou no tfeitos e achou no liberacao (CICLO+TESTE, independente da matrícula) = RECUPERAÇÃO travado.
+// function estaEmLiberacao(cNum, tNum){
+//   if(!listaLiberacao || !listaLiberacao.length) return false;
+//   return listaLiberacao.some(it=>{
+//     let c = String(it.CICLO || it.E || it.e || '').toUpperCase().trim();
+//     let tt = String(it.TESTE || it.F || it.f || '').toUpperCase().trim();
+//     if(!c || !tt) return false;
+//     let cNumL = (c.match(/\d+/)||[''])[0].replace(/^0+/,'') || '0';
+//     let tNumL = (tt.match(/\d+/)||[''])[0].replace(/^0+/,'') || '0';
+//     return cNumL===String(cNum) && tNumL===String(tNum);
+//   });
+// }
+
+// ===== substituiu a de cima =====
 function estaEmLiberacao(cNum, tNum){
-  if(!listaLiberacao || !listaLiberacao.length) return false;
-  return listaLiberacao.some(it=>{
-    let c = String(it.CICLO || it.E || it.e || '').toUpperCase().trim();
-    let tt = String(it.TESTE || it.F || it.f || '').toUpperCase().trim();
-    if(!c || !tt) return false;
-    let cNumL = (c.match(/\d+/)||[''])[0].replace(/^0+/,'') || '0';
-    let tNumL = (tt.match(/\d+/)||[''])[0].replace(/^0+/,'') || '0';
-    return cNumL===String(cNum) && tNumL===String(tNum);
-  });
+  return false;
 }
+
+
 function jaFezTeste(cNum, tNum){
   let normChave=v=>String(v||'').split('-').map(p=>String(p).replace(/^0+/,'')||'0').join('-');
   let chave = normChave(cNum+'-'+tNum);
@@ -262,7 +269,8 @@ function renderTestes(lista){
     // 1) TFEITOS
     let isFeito=info.feito===true||info.status==='REALIZADO';
     // 2) LIBERACAO - só se NÃO fez. Se fez, continua REALIZADO.
-    let emReedicao = !isFeito && estaEmLiberacao(cNum, tNum);
+let emReedicao = false;
+    // let emReedicao = !isFeito && estaEmLiberacao(cNum, tNum);
     let statusTexto=isFeito?'REALIZADO':(emReedicao?'RECUPERAÇÃO':'PENDENTE');
     let manut=info.manutencao?info.manutencao:checkCicloEmManutencao(ciclo);
     let cor=cores[ciclo]||'#111827';
