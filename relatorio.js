@@ -150,7 +150,10 @@ function selecionar(idx){
   if(detalhesJson && typeof detalhesJson==='string' && detalhesJson.indexOf('{')!=-1){
     try{
       var parsed = JSON.parse(detalhesJson);
-      DETALHE = { cong: row[1], congOrig: row[1], nome: nome, mat: mat, zap: row[3], c1: parsed.c1||{}, c2: parsed.c2||{}, c3: parsed.c3||{}, c4: parsed.c4||{}, r1: parsed.r1||{media:0,nas:0,qtd:parseInt(row[6]||0),soma:0}, r2: parsed.r2||{media:0,nas:0,qtd:parseInt(row[8]||0),soma:0}, r3: parsed.r3||{media:0,nas:0,qtd:parseInt(row[10]||0),soma:0}, r4: parsed.r4||{media:0,nas:0,qtd:parseInt(row[12]||0),soma:0}, totalFeitos: parsed.totalFeitos||qtd, totalPend: parsed.totalPend||(52-qtd), mediaGeral: parsed.mediaGeral||0, totalNA: parsed.totalNA||0, totalSoma: parsed.totalSoma||0, status: parsed.status||row[15]||'', daPlanilha: true };
+
+DETALHE = { cong: row[1], congOrig: row[1], nome: nome, mat: mat, zap: row[3], c1: parsed.c1||{}, c2: parsed.c2||{}, c3: parsed.c3||{}, c4: parsed.c4||{}, c1_rec: parsed.c1_rec||{}, c2_rec: parsed.c2_rec||{}, c3_rec: parsed.c3_rec||{}, c4_rec: parsed.c4_rec||{}, r1: parsed.r1||{media:0,nas:0,qtd:parseInt(row[6]||0),soma:0}, r2: parsed.r2||{media:0,nas:0,qtd:parseInt(row[8]||0),soma:0}, r3: parsed.r3||{media:0,nas:0,qtd:parseInt(row[10]||0),soma:0}, r4: parsed.r4||{media:0,nas:0,qtd:parseInt(row[12]||0),soma:0}, totalFeitos: parsed.totalFeitos||qtd, totalPend: parsed.totalPend||(52-qtd), mediaGeral: parsed.mediaGeral||0, totalNA: parsed.totalNA||0, totalSoma: parsed.totalSoma||0, status: parsed.status||row[15]||'', daPlanilha: true };
+
+
       document.getElementById('msg').innerText='✅ Aluno Selecionado: '+nome+' | Mat: '+mat+' | Média: '+sf(DETALHE.mediaGeral)+' | Feitos: '+DETALHE.totalFeitos+'/52';
       document.getElementById('acoes-extra').style.display='flex'; document.getElementById('boletim').style.display='none';
       window.CACHE_DETALHES[mat]=DETALHE; window.CACHE_DETALHES[nome]=DETALHE; return;
@@ -342,9 +345,30 @@ function gerarBoletim(){
   var bloqueado = false;
   if(!ehAprovado){ if(totalNAReal>0) bloqueado=true; else if(totalFeitosReal<52) bloqueado=true; else if(mediaReal>0 && mediaReal<70) bloqueado=true; }
   if(totalNAReal==0 && totalFeitosReal>=52 && mediaReal>=70) bloqueado=false;
-  function formatNota(n){ if(n===undefined) return {nota:'', obs:''}; if(n<70) return {nota:n, obs:'<span style="color:#c00; font-weight:900">NA</span>'}; return {nota:n, obs:''}; }
-  var AZUL_CLARINHO = '#8ab4f8';
-  var BORDA = '#d1d5db';
+
+function formatNota(n, nRec){
+  if(n===undefined) return {nota:'', obs:''};
+  // NOTA SEMPRE VERMELHA SE FOR ABAIXO DE 70
+  var notaHtml = n;
+  if(parseFloat(n) < 70){
+    notaHtml = '<span style="color:#c00; font-weight:900">'+n+'</span>';
+  }
+  // TEM RECUPERACAO
+  if(nRec !== undefined && nRec !== '' && nRec !== null){
+    // REC ABAIXO DE 70 -> VERMELHO
+    if(parseFloat(nRec) < 70){
+      return {nota:notaHtml, obs:'<span style="color:#c00; font-weight:900">'+nRec+'</span>'};
+    }
+    // REC ACIMA DE 70 -> VERDE
+    return {nota:notaHtml, obs:'<span style="color:#0a7a42; font-weight:900">'+nRec+'</span>'};
+  }
+  // SEM RECUPERACAO E ABAIXO DE 70 -> NA VERMELHO
+  if(n<70) return {nota:notaHtml, obs:'<span style="color:#c00; font-weight:900">NA</span>'};
+  return {nota:notaHtml, obs:''};
+}
+
+var AZUL_CLARINHO = '#8ab4f8';
+var BORDA = '#d1d5db';
   var html='<div id="boletimPrint" style="background:#fff; padding:0; font-family:Arial, sans-serif; font-size:11px; color:#000; border:1px solid '+BORDA+'">'
   +'<div id="dragHandle" style="display:flex; align-items:center; gap:10px; padding:8px 10px; border-bottom:1px solid '+BORDA+'; cursor:move; touch-action:none; user-select:none">'
   +'<img src="https://i.postimg.cc/8C9VmrJF/46974a30-df1e-42ae-92c4-1039e377e482.jpg" style="width:auto; height:58px; object-fit:contain; display:block; object-fit:contain">'
@@ -369,7 +393,27 @@ function gerarBoletim(){
   html+='<table style="width:100%; border-collapse:collapse; margin-top:8px; font-size:9px; border:1px solid '+BORDA+'" border="0">'
   +'<tr style="background:'+AZUL_CLARINHO+'; color:#000; font-weight:900"><th style="background:'+AZUL_CLARINHO+'; color:#000; border:1px solid '+BORDA+'">Item</th><th style="background:'+AZUL_CLARINHO+'; color:#000; border:1px solid '+BORDA+'">Ciclo 01</th><th style="background:'+AZUL_CLARINHO+'; color:#000; border:1px solid '+BORDA+'">Nota</th><th style="background:'+AZUL_CLARINHO+'; color:#000; border:1px solid '+BORDA+'">Obs</th><th style="background:'+AZUL_CLARINHO+'; color:#000; border:1px solid '+BORDA+'">Ciclo 02</th><th style="background:'+AZUL_CLARINHO+'; color:#000; border:1px solid '+BORDA+'">Nota</th><th style="background:'+AZUL_CLARINHO+'; color:#000; border:1px solid '+BORDA+'">Obs</th><th style="background:'+AZUL_CLARINHO+'; color:#000; border:1px solid '+BORDA+'">Ciclo 03</th><th style="background:'+AZUL_CLARINHO+'; color:#000; border:1px solid '+BORDA+'">Nota</th><th style="background:'+AZUL_CLARINHO+'; color:#000; border:1px solid '+BORDA+'">Obs</th><th style="background:'+AZUL_CLARINHO+'; color:#000; border:1px solid '+BORDA+'">Ciclo 04</th><th style="background:'+AZUL_CLARINHO+'; color:#000; border:1px solid '+BORDA+'">Nota</th><th style="background:'+AZUL_CLARINHO+'; color:#000; border:1px solid '+BORDA+'">Obs</th></tr>';
   var totalC1=0, totalC2=0, totalC3=0, totalC4=0;
-  for(var i=1;i<=13;i++){ var n1 = a.c1[i]; var n2 = a.c2[i]; var n3 = a.c3[i]; var n4 = a.c4[i]; if(n1!==undefined) totalC1+=parseFloat(n1)||0; if(n2!==undefined) totalC2+=parseFloat(n2)||0; if(n3!==undefined) totalC3+=parseFloat(n3)||0; if(n4!==undefined) totalC4+=parseFloat(n4)||0; var f1 = formatNota(n1); var f2 = formatNota(n2); var f3 = formatNota(n3); var f4 = formatNota(n4); html+='<tr style="height:14px; line-height:1"><td style="text-align:center; background:#fff; border:1px solid '+BORDA+'">'+(i<10?'0'+i:i)+'</td><td style="background:#fff; border:1px solid '+BORDA+'">Teste '+(i<10?'0'+i:i)+'</td><td style="text-align:center; background:#fff; border:1px solid '+BORDA+'">'+f1.nota+'</td><td style="text-align:center; background:#fff; border:1px solid '+BORDA+'">'+f1.obs+'</td><td style="background:#fff; border:1px solid '+BORDA+'">Teste '+(i<10?'0'+i:i)+'</td><td style="text-align:center; background:#fff; border:1px solid '+BORDA+'">'+f2.nota+'</td><td style="text-align:center; background:#fff; border:1px solid '+BORDA+'">'+f2.obs+'</td><td style="background:#fff; border:1px solid '+BORDA+'">Teste '+(i<10?'0'+i:i)+'</td><td style="text-align:center; background:#fff; border:1px solid '+BORDA+'">'+f3.nota+'</td><td style="text-align:center; background:#fff; border:1px solid '+BORDA+'">'+f3.obs+'</td><td style="background:#fff; border:1px solid '+BORDA+'">Teste '+(i<10?'0'+i:i)+'</td><td style="text-align:center; background:#fff; border:1px solid '+BORDA+'">'+f4.nota+'</td><td style="text-align:center; background:#fff; border:1px solid '+BORDA+'">'+f4.obs+'</td></tr>'; }
+for(var i=1;i<=13;i++){ 
+  var n1 = a.c1[i]; var n2 = a.c2[i]; var n3 = a.c3[i]; var n4 = a.c4[i];
+  // PEGA A RECUPERACAO SE TIVER
+  var r1 = a.c1_rec ? a.c1_rec[i] : undefined;
+  var r2 = a.c2_rec ? a.c2_rec[i] : undefined;
+  var r3 = a.c3_rec ? a.c3_rec[i] : undefined;
+  var r4 = a.c4_rec ? a.c4_rec[i] : undefined;
+  // NOTA QUE VALE P/ MEDIA: SE TEM REC, USA REC. SENAO USA NORMAL
+  var e1 = (r1 !== undefined) ? r1 : n1;
+  var e2 = (r2 !== undefined) ? r2 : n2;
+  var e3 = (r3 !== undefined) ? r3 : n3;
+  var e4 = (r4 !== undefined) ? r4 : n4;
+  if(e1!==undefined) totalC1+=parseFloat(e1)||0; 
+  if(e2!==undefined) totalC2+=parseFloat(e2)||0; 
+  if(e3!==undefined) totalC3+=parseFloat(e3)||0; 
+  if(e4!==undefined) totalC4+=parseFloat(e4)||0; 
+  var f1 = formatNota(n1, r1); 
+  var f2 = formatNota(n2, r2); 
+  var f3 = formatNota(n3, r3); 
+  var f4 = formatNota(n4, r4);
+ html+='<tr style="height:14px; line-height:1"><td style="text-align:center; background:#fff; border:1px solid '+BORDA+'">'+(i<10?'0'+i:i)+'</td><td style="background:#fff; border:1px solid '+BORDA+'">Teste '+(i<10?'0'+i:i)+'</td><td style="text-align:center; background:#fff; border:1px solid '+BORDA+'">'+f1.nota+'</td><td style="text-align:center; background:#fff; border:1px solid '+BORDA+'">'+f1.obs+'</td><td style="background:#fff; border:1px solid '+BORDA+'">Teste '+(i<10?'0'+i:i)+'</td><td style="text-align:center; background:#fff; border:1px solid '+BORDA+'">'+f2.nota+'</td><td style="text-align:center; background:#fff; border:1px solid '+BORDA+'">'+f2.obs+'</td><td style="background:#fff; border:1px solid '+BORDA+'">Teste '+(i<10?'0'+i:i)+'</td><td style="text-align:center; background:#fff; border:1px solid '+BORDA+'">'+f3.nota+'</td><td style="text-align:center; background:#fff; border:1px solid '+BORDA+'">'+f3.obs+'</td><td style="background:#fff; border:1px solid '+BORDA+'">Teste '+(i<10?'0'+i:i)+'</td><td style="text-align:center; background:#fff; border:1px solid '+BORDA+'">'+f4.nota+'</td><td style="text-align:center; background:#fff; border:1px solid '+BORDA+'">'+f4.obs+'</td></tr>'; }
   html+='<tr style="background:'+AZUL_CLARINHO+'; font-weight:900; color:#000"><td colspan="2" style="text-align:center; background:'+AZUL_CLARINHO+'; color:#000; border:1px solid '+BORDA+'">Total Pontos</td><td style="text-align:center; background:'+AZUL_CLARINHO+'; color:#000; border:1px solid '+BORDA+'">'+totalC1+'</td><td style="background:'+AZUL_CLARINHO+'; border:1px solid '+BORDA+'"></td><td style="background:'+AZUL_CLARINHO+'; border:1px solid '+BORDA+'"></td><td style="text-align:center; background:'+AZUL_CLARINHO+'; color:#000; border:1px solid '+BORDA+'">'+totalC2+'</td><td style="background:'+AZUL_CLARINHO+'; border:1px solid '+BORDA+'"></td><td style="background:'+AZUL_CLARINHO+'; border:1px solid '+BORDA+'"></td><td style="text-align:center; background:'+AZUL_CLARINHO+'; color:#000; border:1px solid '+BORDA+'">'+totalC3+'</td><td style="background:'+AZUL_CLARINHO+'; border:1px solid '+BORDA+'"></td><td style="background:'+AZUL_CLARINHO+'; border:1px solid '+BORDA+'"></td><td style="text-align:center; background:'+AZUL_CLARINHO+'; color:#000; border:1px solid '+BORDA+'">'+totalC4+'</td><td style="background:'+AZUL_CLARINHO+'; border:1px solid '+BORDA+'"></td></tr></table>';
   html+='<div style="font-size:8px; margin-top:4px"><b>Legenda:</b> NA -> Nota não Atingida | Total: '+a.totalFeitos+'/52 | Pend: '+a.totalPend+' | 100% Real</div>';
   if(bloqueado){ html+='<div style="margin-top:8px; background:#f8d7da; color:#721c24; padding:8px; border:1px solid #f5c6cb; text-align:center; font-weight:900">⛔ PENDENTE - '+(a.totalNA>0? a.totalNA+' nota(s) <70 (NA)' : a.totalFeitos<52? 'Faltam '+(52-a.totalFeitos)+' testes' : 'Média <70')+' - NÃO PODE IMPRIMIR CERTIFICADO</div>'; } else { html+='<div style="margin-top:8px; background:#d4edda; color:#155724; padding:8px; border:1px solid #c3e6cb; text-align:center; font-weight:900">✅ APROVADO - Média '+sf(a.mediaGeral)+'</div>'; }
@@ -382,8 +426,39 @@ var modalHtml = `<div id="modalBoletim" style="position:fixed;inset:0;background
   (function(){ var box=document.getElementById('modalBoletimBox'); var handle=document.getElementById('dragHandle'); var overlay=document.getElementById('modalBoletim'); if(!box||!handle) return; var startX,startY,initLeft,initTop,dragging=false; function getPos(e){ var t=e.touches?e.touches[0]:e; return {x:t.clientX, y:t.clientY}; } function startDrag(e){ var p=getPos(e); dragging=true; startX=p.x; startY=p.y; var r=box.getBoundingClientRect(); initLeft=r.left; initTop=r.top; box.style.position='fixed'; box.style.left=initLeft+'px'; box.style.top=initTop+'px'; box.style.margin='0'; box.style.width=r.width+'px'; if(e.cancelable) e.preventDefault(); } function moveDrag(e){ if(!dragging) return; var p=getPos(e); box.style.left=(initLeft + p.x - startX)+'px'; box.style.top=(initTop + p.y - startY)+'px'; if(e.cancelable) e.preventDefault(); } function endDrag(){ dragging=false; } handle.addEventListener('mousedown', startDrag); handle.addEventListener('touchstart', startDrag, {passive:false}); window.addEventListener('mousemove', moveDrag); window.addEventListener('touchmove', moveDrag, {passive:false}); window.addEventListener('mouseup', endDrag); window.addEventListener('touchend', endDrag); overlay.addEventListener('click', function(e){ if(e.target===overlay) document.getElementById('modalBoletim').remove(); }); })();
 }
 
+function listarPendentesNA(a){
+  var lista=[];
+  for(var ciclo=1;ciclo<=4;ciclo++){
+    var chave='c'+ciclo;
+    var chaveRec='c'+ciclo+'_rec';
+    var obj = a[chave] || {};
+    var objRec = a[chaveRec] || {};
+    for(var i=1;i<=13;i++){
+      var v = obj[i];
+      var vRec = objRec[i];
+      var teste = (i<10?'0'+i:i);
+      // SE TEM RECUPERACAO, NAO CONTA COMO PENDENTE
+      if(vRec !== undefined && vRec !== '' && vRec !== null){
+        var numRec = parseFloat(vRec);
+        if(!isNaN(numRec) && numRec < 70){
+          lista.push('C'+ciclo+'-Teste '+teste+' - Recuperacao abaixo de 70 (Nota Rec: '+numRec+')');
+        }
+        // Se recuperou >=70, nao lista nada, mesmo que a nota original seja <70
+        continue;
+      }
+      if(v===undefined || v==='' || v===null){
+        lista.push('C'+ciclo+'-Teste '+teste+' - Pendente');
+      }else{
+        var num=parseFloat(v);
+        if(!isNaN(num) && num<70){
+          lista.push('C'+ciclo+'-Teste '+teste+' - Nota abaixo de 70 (Nota: '+num+')');
+        }
+      }
+    }
+  }
+  return lista;
+}
 
-function listarPendentesNA(a){ var lista=[]; for(var ciclo=1;ciclo<=4;ciclo++){ var chave='c'+ciclo; var obj = a[chave] || {}; for(var i=1;i<=13;i++){ var v = obj[i]; var teste = (i<10?'0'+i:i); if(v===undefined || v==='' || v===null){ lista.push('C'+ciclo+'-Teste '+teste+' - Pendente'); }else{ var num=parseFloat(v); if(!isNaN(num) && num<70){ lista.push('C'+ciclo+'-Teste '+teste+' - Nota abaixo de 70 (Nota: '+num+')'); } } } } return lista; }
 
 // ===== TRAVA DADOS INCOMPLETOS - CERTIFICADO - USA API_DUSUARIO =====
 // ===== TRAVA CERTIFICADO - SEM CACHE - BUSCA DIRETO =====
