@@ -23,6 +23,8 @@ body{background:#0F172A;color:#F1F5F9;margin:0;padding:0}
 const API_URL='https://script.google.com/macros/s/AKfycbxLXw-nu5oXXtjE8HKik_W_bbT9CGjTNJWw-dUm4wWYv-hjcz1dOhMHLxoUTRHGJA3D0A/exec';
 const API_URL_LOG='https://script.google.com/macros/s/AKfycbz94-3iCkeVDD7Za2XAYzYL7BtCM3rWWMxGc_9kL-xtpnRoog91IR4KmqgWzLXYHIsb/exec';
 let CACHE_MANUTENCAO=[];
+let alunoAtualRecup=null;
+let cacheTodosRecup=[];
 function semAcentoMANUT(s){return (s||"").toString().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim().toUpperCase();}
 async function carregarManutencao(){ try{const r=await fetch(API_URL_LOG+'?action=getmanutencao&t='+Date.now(),{cache:'no-store'});const t=await r.text();let l=[];try{l=JSON.parse(t)}catch{l=[]} if(l.data) l=l.data; if(!Array.isArray(l)) l=[]; CACHE_MANUTENCAO=l;}catch(e){} }
 function checkCicloEmManutencao(cicloNome){
@@ -52,6 +54,53 @@ function getMatriculaAtual(){
   return m;
 }
 function getMat5(){return getMatriculaAtual();}
+function pegar(a){
+  for(var i=1;i<arguments.length;i++){
+    var k=arguments[i];
+    if(a[k]!==undefined && a[k]!==null && String(a[k]).trim()!=='') return a[k];
+  }
+  return '';
+}
+// ===== DADOS DO ALUNO - igual pagina de TESTE =====
+function coletarDadosRecup(linhaLiberacao){
+  let a = alunoAtualRecup || {};
+  let up = v => String(v||'').trim().toUpperCase();
+  // Prioridade: LIBERACAO (colunas A,B,C,D) -> depois TODOS
+  // A=MATRICULA, B=NOME, C=CONTATO/WHATSAPP, D=CONGREGACAO
+  let congLib = linhaLiberacao ? up(linhaLiberacao.CONGREGACAO || linhaLiberacao.D || '') : '';
+  let nomeLib = linhaLiberacao ? up(linhaLiberacao.NOME || linhaLiberacao.B || '') : '';
+  let zapLib = linhaLiberacao ? up(linhaLiberacao.CONTATO || linhaLiberacao.C || '') : '';
+  let matLib = linhaLiberacao ? normaliza5Dig(linhaLiberacao.MATRICULA || linhaLiberacao.A || '') : '';
+  return {
+    Congregacao: congLib || up(pegar(a,'Congregacao','Congregação','CONGREGACAO')),
+    Nome: nomeLib || up(pegar(a,'Nome','NOME')),
+    WhatsApp: zapLib || up(pegar(a,'WhatsApp','WHATSAPP','Whatsapp')),
+    Matricula: matLib || normaliza5Dig(pegar(a,'Matricula','MATRICULA')),
+    Sexo: up(pegar(a,'Sexo','SEXO')),
+    BatizadoAgua: up(pegar(a,'BatizadoAgua','Batizado Agua','BATIZADOAGUA')),
+    QualFuncao: up(pegar(a,'QualFuncao','Qual Funcao','Qual Função','QUAL FUNCAO')),
+    Fcongregacao: up(pegar(a,'Fcongregacao','Fcongregação','FCONGREGACAO','Função na Congregação','Funcao na Congregacao','fcongregacao'))
+  };
+}
+// ===== MONTA LINK PREENCHIDO - igual pagina de TESTE =====
+function montarLinkPreenchido(linkOriginal, d){
+  let base = linkOriginal;
+  try{
+    base = linkOriginal.split('/viewform')[0] + '/viewform?usp=pp_url';
+    let entries = [...linkOriginal.matchAll(/entry\.(\d+)/g)].map(x=>x[0]);
+    let bat = String(d.BatizadoAgua||'').toUpperCase();
+    if(bat!=='SIM' && bat!=='NAO') bat='SIM';
+    // ORDEM CERTA - igual TESTE
+    let vals = [d.Congregacao||'', d.Nome||'', d.WhatsApp||'', d.Matricula||'', (d.Sexo||'').toUpperCase(), bat, (d.QualFuncao||'').toUpperCase(), (d.Fcongregacao||'').toUpperCase()];
+    if(entries.length>0){
+      entries.forEach((e,i)=>{ if(vals[i]!==undefined) base+='&'+e+'='+encodeURIComponent(vals[i]); });
+    } else {
+      // Se o link da coluna H nao tiver entry., volta link puro
+      base = linkOriginal;
+    }
+  }catch(e){ base = linkOriginal; }
+  return base;
+}
 async function recuperar(){
   await carregarManutencao();
   let matAtual=getMat5();
@@ -62,6 +111,13 @@ async function recuperar(){
   document.getElementById('tituloRecup').innerText='📝 REEDIÇÃO - '+matAtual;
   let div=document.getElementById('listaRecup');
   try{
+    // Busca dados completos do aluno no TODOS - para Sexo, Batizado, etc.
+    try{
+      let resTodos = await apiGet('todos',{});
+      cacheTodosRecup = resTodos.data || resTodos || [];
+      alunoAtualRecup = cacheTodosRecup.find(x=>String(x.Matricula||'').replace(/\D/g,'').padStart(5,'0')===matAtual) || null;
+    }catch(e){ alunoAtualRecup=null; }
+
     let res=await apiGet('getliberacao',{});
     let lista=res.data||res||[];
     let filtrados=lista.filter(it=>{
@@ -80,19 +136,19 @@ async function recuperar(){
       let teste=String(it.TESTE||it.F||'').toUpperCase();
       let nome=String(it.NOME||it.B||'').toUpperCase();
       let nota=it.NOTA||it.G||'';
+      // LINK = COLUNA H da guia LIBERACAO
       let link=String(it.LINK||it.H||'').trim();
       let cong=String(it.CONGREGACAO||it.D||'PARA | PARAGOMINAS - ROCHA ETERNA').toUpperCase();
       let codRecup=(ciclo+'-'+teste+'-'+(it.MATRICULA||matAtual)).replace(/\s+/g,'');
       let jaFeito=!!abertosRecup[codRecup];
       let manut=checkCicloEmManutencao(ciclo);
-      // ===== CARD BONITO NOVO =====
       return `<div style="background:#fff;border-radius:16px;padding:14px 14px 12px;margin-bottom:12px;display:flex;gap:12px;align-items:center;box-shadow:0 4px 14px rgba(15,23,42,0.08);border:1px solid #e2e8f0;border-left:6px solid ${jaFeito?'#16a34a':'#f59e0b'}">
         <div style="flex:1;min-width:0">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-weight:900;font-size:13px;color:#0f172a;letter-spacing:.2px">${ciclo} &nbsp;|&nbsp; ${teste}</span><span style="background:${Number(nota)<70?'#fef3c7;color:#92400e':'#dcfce7;color:#166534'};font-size:11px;font-weight:900;padding:3px 8px;border-radius:20px">NOTA ${nota}</span>${jaFeito?'<span style="font-size:11px">✅</span>':''}</div>
           <div style="font-size:12px;font-weight:800;color:#334155;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${it.MATRICULA||matAtual} - ${nome}</div>
           <div style="font-size:11px;color:#64748b;margin-top:2px">📍 ${cong}</div>
         </div>
-        <button data-link="${link.replace(/"/g,'')}" data-cod="${codRecup}" data-ciclo="${ciclo}" onclick="abrirRecuperacao(this)" style="background:${manut?'#f59e0b':(jaFeito?'#16a34a':'#0f766e')};color:#fff;border:0;padding:11px 16px;border-radius:10px;font-weight:900;font-size:12px;cursor:pointer;min-width:82px;flex-shrink:0;box-shadow:0 4px 10px rgba(0,0,0,0.15)">${manut?'🚧 Manutenção':(jaFeito?'✅ VISTO':'ABRIR')}</button>
+        <button data-link="${link.replace(/"/g,'')}" data-cod="${codRecup}" data-ciclo="${ciclo}" data-mat="${it.MATRICULA||matAtual}" data-nome="${nome}" data-cong="${cong}" data-zap="${String(it.CONTATO||it.C||'').trim()}" onclick="abrirRecuperacao(this)" style="background:${manut?'#f59e0b':(jaFeito?'#16a34a':'#0f766e')};color:#fff;border:0;padding:11px 16px;border-radius:10px;font-weight:900;font-size:12px;cursor:pointer;min-width:82px;flex-shrink:0;box-shadow:0 4px 10px rgba(0,0,0,0.15)">${manut?'🚧 Manutenção':(jaFeito?'✅ VISTO':'ABRIR')}</button>
       </div>`;
     }).join('');
   }catch(e){ div.innerHTML='ERRO: '+e.message; }
@@ -139,8 +195,18 @@ function abrirRecuperacao(btn){
   let link=btn.getAttribute('data-link')||'';
   let cod=btn.getAttribute('data-cod')||'';
   if(!link){ mostrarAlerta('Link da recuperação não encontrado.','⚠️ RECUPERAÇÃO'); return; }
+  // Monta dados dessa linha da LIBERACAO - A,B,C,D
+  let linhaLib = {
+    MATRICULA: btn.getAttribute('data-mat')||'',
+    NOME: btn.getAttribute('data-nome')||'',
+    CONTATO: btn.getAttribute('data-zap')||'',
+    CONGREGACAO: btn.getAttribute('data-cong')||''
+  };
+  let d = coletarDadosRecup(linhaLib);
+  // Monta link preenchido igual pagina TESTE
+  let linkFinal = montarLinkPreenchido(link, d);
   try{ let a=JSON.parse(localStorage.getItem('recuperacoes_abertas')||'{}'); a[cod]=true; localStorage.setItem('recuperacoes_abertas',JSON.stringify(a)); }catch(e){}
-  mostrarAvisoAntesAbrir(link);
+  mostrarAvisoAntesAbrir(linkFinal);
   setTimeout(()=>{ recuperar(); }, 500);
 }
 recuperar();
