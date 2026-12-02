@@ -302,7 +302,7 @@ async function sair(){
       document.cookie = c.replace(/^ +/,"").replace(/=.*/,"=;expires="+new Date().toUTCString()+";path=/");
     });
   }catch(e){}
-  location.href = location.origin + location.pathname + '?v=' + Date.now();
+  location.href = location.origin + location.pathname;
 }
 
 function abrirPrimeiroAcesso(){ 
