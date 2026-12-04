@@ -90,6 +90,7 @@ function buscarTabela(){
 function mostraTabela(dados){
   document.querySelector('.list-wrap').style.display='block';
   document.getElementById('btn').disabled=false;
+  document.getElementById('btnVer').disabled=false;
   let arr = dados;
   if(dados && dados.data) arr = dados.data;
   if(!Array.isArray(arr)) arr=[];
@@ -412,6 +413,7 @@ function retornoEnvio(res){
     alert("✅ "+res.qtd+" enviados! A2:J limpo e coluna H com LINK.");
     document.getElementById('btnEnviar').style.display='none';
     gerarImagemZapProfissional();
+    verLiberacao();
   }else{
     setProgresso(0,'ERRO');
     alert("ERRO: "+(res.err||res.message||JSON.stringify(res)));
@@ -514,4 +516,41 @@ function gerarImagemZapProfissional(){
     }, 'image/png');
   };
   wrap.scrollIntoView({behavior:'smooth'});
+}
+
+
+function verLiberacao(){
+  let s=document.createElement('script');
+  s.src=URL_WEBAPP+"?action=getliberacao&callback=mostraTabelaVer&t="+Date.now();
+  document.body.appendChild(s);
+}
+
+function mostraTabelaVer(dados){
+  let arr = dados;
+  if(dados && dados.data) arr = dados.data;
+  if(!Array.isArray(arr)) arr=[];
+  if(arr.length>0 && typeof arr[0]==='object' && !Array.isArray(arr[0])){
+    arr = arr.map(it=>[it.MATRICULA||it.A||it[0]||'', it.CONGREGACAO||it.D||it[1]||'', it.CONTATO||it.C||it[2]||'', it.NOME||it.B||it[3]||'', it.CICLO||it.E||it[4]||'', it.TESTE||it.F||it[5]||'', it.NOTA||it.G||it[6]||'']);
+  }
+  let tb=document.querySelector('#tabVer tbody');
+  tb.innerHTML='';
+  if(!arr.length){
+    tb.innerHTML='<tr><td colspan=8 style="text-align:center">NENHUM ENVIADO AINDA</td></tr>';
+    return;
+  }
+  arr.forEach(l=>{
+    let num=String(l[5]||'').replace(/\D/g,'');
+    let teste='TESTE '+num.padStart(2,'0');
+    let ciclo=String(l[4]||'');
+    if(ciclo && !String(ciclo).toUpperCase().includes('CICLO')) ciclo='CICLO '+String(ciclo).replace(/\D/g,'').padStart(2,'0');
+    let cong=String(l[1]||'').toUpperCase();
+    let nome=String(l[3]||'').toUpperCase();
+    let tr=document.createElement('tr');
+    tr.innerHTML=`<td><input type="checkbox" class="chkVer"></td><td title="${cong}">${cong}</td><td>${l[0]||''}</td><td title="${nome}">${nome}</td><td>${ciclo}</td><td>${teste}</td><td class="nota">${l[6]||''}</td><td>${l[2]||''}</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+function marcarTodosVer(m){
+  document.querySelectorAll('.chkVer').forEach(c=>c.checked=m);
 }
