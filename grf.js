@@ -69,18 +69,36 @@ function gAgrupar(ALL, reset){
     if(!G_MAP[matKey].itens.has(item)){ G_MAP[matKey].itens.add(item); G_MAP[matKey].testes.push({ item, ciclo: r[1], teste: r[2], data: r[3], pont: r[4] }); }
   });
   G_ALUNOS = Object.values(G_MAP).map(a=>{
-    const notas = a.testes.map(t=> parseFloat(String(t.pont||'').replace(',','.'))).filter(n=>!isNaN(n));
-    const menor = notas.length? Math.min(...notas): null;
-    const temMenor70 = menor!==null && menor < 70; const qtd = a.testes.length;
-    let status='EM CURSO'; if(qtd>=52 && !temMenor70) status='APROVADO'; else if(qtd>=52 && temMenor70) status='PENDENTE';
+    const mapaNotas = {};
+    a.testes.forEach(t=>{
+      const cicloLimpo = gSemAcento(t.ciclo).replace('_RECUPERACAO','').replace('RECUPERACAO','');
+      const chave = cicloLimpo + "|" + String(t.teste||'').replace(/\D/g,'');
+      const nota = parseFloat(String(t.pont||'').replace(',','.'));
+      if(isNaN(nota)) return;
+      const ehRec = gSemAcento(t.ciclo).includes('RECUPERACAO');
+      if(!mapaNotas[chave]) mapaNotas[chave] = { normal: null, rec: null };
+      if(ehRec){
+        if(mapaNotas[chave].rec === null || nota > mapaNotas[chave].rec) mapaNotas[chave].rec = nota;
+      } else {
+        if(mapaNotas[chave].normal === null || nota > mapaNotas[chave].normal) mapaNotas[chave].normal = nota;
+      }
+    });
+    const notasEfetivas = Object.values(mapaNotas).map(v => v.rec !== null ? v.rec : v.normal).filter(n => n !== null);
+    const menor = notasEfetivas.length ? Math.min(...notasEfetivas) : null;
+    const qtd = Object.keys(mapaNotas).length;
+    const temMenor70 = menor !== null && menor < 70;
+    let status='EM CURSO';
+    if(qtd>=52 && !temMenor70) status='APROVADO';
+    else if(qtd>=52 && temMenor70) status='PENDENTE';
     const c1=a.testes.filter(t=> gSemAcento(t.ciclo).includes('CICLO1')).length;
     const c2=a.testes.filter(t=> gSemAcento(t.ciclo).includes('CICLO2')).length;
     const c3=a.testes.filter(t=> gSemAcento(t.ciclo).includes('CICLO3')).length;
     const c4=a.testes.filter(t=> gSemAcento(t.ciclo).includes('CICLO4')).length;
-    return {...a, qtd, menor, temMenor70, status, c1,c2,c3,c4, media: notas.length? (notas.reduce((s,n)=>s+n,0)/notas.length):0 };
+    return {...a, qtd, menor, temMenor70, status, c1,c2,c3,c4, media: notasEfetivas.length ? (notasEfetivas.reduce((s,n)=>s+n,0)/notasEfetivas.length) : 0 };
   });
   G_ALUNOS.sort((a,b)=> gSemAcento(a.nome).localeCompare(gSemAcento(b.nome)));
 }
+
 
 function gAtualizar(){
   document.getElementById('gCount').textContent = G_ALUNOS.length + " alunos únicos";
