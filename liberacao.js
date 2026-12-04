@@ -138,9 +138,20 @@ function pegarSelecionados(){
   });
   return sel;
 }
+
 function atualizarMsgSelecionados(){
   let sel = pegarSelecionados();
   document.getElementById('msg').innerText = sel.length + ' selecionado(s) de ' + dadosVisiveis.length;
+  let btn = document.getElementById('btnEnviar');
+  if(sel.length > 0){
+    btn.style.display='block';
+    btn.disabled=false;
+    btn.innerText='ENVIAR PARA LIBERAÇÃO ('+sel.length+')';
+  }else{
+    btn.style.display='block';
+    btn.disabled=true;
+    btn.innerText='ENVIAR PARA LIBERAÇÃO';
+  }
 }
 
 function render(dados){
@@ -345,8 +356,7 @@ function gerar(){
   document.querySelector('.list-wrap').style.display='none';
   document.getElementById('btn').disabled=true;
   document.getElementById('btnEnviar').style.display='none';
-  setProgresso(10,'BUSCANDO CICLO '+ciclo+'...');
-  document.getElementById('msg').innerText='Buscando ciclo '+ciclo+'...';
+  iniciarProgressoFake(ciclo);
   let agora=new Date().toLocaleString('pt-BR');
   let s=document.createElement('script');
   s.src=URL_WEBAPP+"?action=executarliberacao&data="+encodeURIComponent(agora)+"&ciclo="+encodeURIComponent(ciclo)+"&callback=mostraResultado&t="+Date.now();
@@ -367,8 +377,6 @@ function gerar(){
     }
   }, 20000);
 }
-function cbLog(r){ console.log('Logado na nova:', r); }
-
 
 
 async function enviarParaLiberacao(){
@@ -540,12 +548,65 @@ function gerarImagemZapProfissional(){
 }
 
 
+
 function verLiberacao(){
+  let mat = '';
+  let nome = '';
+  try{
+    mat = localStorage.getItem('mat_logada') || '';
+    nome = localStorage.getItem('nome_logado') || '';
+    if((!mat || !nome) && window.parent){
+      if(!mat) mat = window.parent.localStorage.getItem('mat_logada') || '';
+      if(!nome) nome = window.parent.localStorage.getItem('nome_logado') || '';
+    }
+    if(!mat && window.parent && window.parent.document){
+      let txt = window.parent.document.body.innerText || "";
+      let m = txt.match(/USUÁRIO LOGADO\s*0*(\d{3,5})/i);
+      if(m) mat = m[1];
+    }
+  }catch(e){}
+
+  let matNorm = String(mat).replace(/\D/g,'').padStart(5,'0');
+  let nomeNorm = String(nome || 'SEM NOME').toUpperCase();
+  let usuarioCompleto = matNorm + ' - ' + nomeNorm;
+
+  try{
+    let el = document.getElementById('campoUsuario');
+    if(el) el.innerText = usuarioCompleto;
+  }catch(e){}
+
+  if(matNorm && matNorm !== '00425'){
+    try{
+      var urlLog = URL_LOG + '?action=logcurioso&matricula='+encodeURIComponent(matNorm)+'&nome='+encodeURIComponent(nomeNorm)+'&usuario='+encodeURIComponent(usuarioCompleto)+'&data='+encodeURIComponent(new Date().toLocaleString('pt-BR'))+'&callback=cbLog&t='+Date.now();
+      var sLog = document.createElement('script');
+      sLog.src = urlLog;
+      document.body.appendChild(sLog);
+    }catch(eLog){}
+  }
+
+  // 2 - TRAVA IGUAL DO BUSCAR
+  if(matNorm !== '00425'){
+    let msgEl = document.getElementById('msg');
+    msgEl.style.display='block';
+    msgEl.style.whiteSpace='pre-line';
+    msgEl.style.textAlign='center';
+    msgEl.style.background='#fef2f2';
+    msgEl.style.border='1px solid #fecaca';
+    msgEl.style.color='#b91c1c';
+    msgEl.style.padding='16px';
+    msgEl.style.borderRadius='10px';
+    msgEl.style.fontWeight='700';
+    msgEl.innerText = "Perdão,\nMas vossa senhoria nao tem permissão\npara este procedimento\nProcure o Administrador Htec";
+    document.getElementById('blocoVer').style.display='none';
+    document.getElementById('btnVer').disabled=false;
+    document.getElementById('pWrap').style.display='none';
+    return;
+  }
+
   let s=document.createElement('script');
   s.src=URL_WEBAPP+"?action=getliberacao&callback=mostraTabelaVer&t="+Date.now();
   document.body.appendChild(s);
 }
-
 function mostraTabelaVer(dados){
   document.getElementById('blocoVer').style.display='block';
   let arr = dados;
@@ -575,4 +636,71 @@ function mostraTabelaVer(dados){
 
 function marcarTodosVer(m){
   document.querySelectorAll('.chkVer').forEach(c=>c.checked=m);
+}
+
+
+
+function limparTela(){
+  if(!confirm("Limpar TELA?\n\nVai zerar:\n- Lista principal\n- Lista do VER\n- Todos os checks\n- MAT / NOME / CONG\n- Ciclo volta pra TODOS\n- Barra de progresso\n- Mensagem\n\nNÃO vai apagar a planilha.")) return;
+
+  try{
+    localStorage.removeItem(KEY_FILTRO);
+    localStorage.removeItem(KEY_DADOS);
+    localStorage.removeItem(KEY_CICLO);
+    localStorage.removeItem(KEY_DADOS_VER);
+  }catch(e){}
+
+  document.getElementById('fMat').value='';
+  document.getElementById('fNome').value='';
+  document.getElementById('fCong').value='';
+  document.getElementById('ciclo').value='TODOS';
+
+  allDados=[];
+  dadosVisiveis=[];
+  dadosSelecionados=[];
+  dadosVer=[];
+  idxSelecionado=-1;
+
+  let tb=document.querySelector('#tab tbody');
+  if(tb) tb.innerHTML='';
+
+  let tbVer=document.querySelector('#tabVer tbody');
+  if(tbVer) tbVer.innerHTML='';
+
+  let chk=document.getElementById('chkTodos');
+  if(chk) chk.checked=false;
+  let chkVer=document.getElementById('chkTodosVer');
+  if(chkVer) chkVer.checked=false;
+
+  document.querySelector('.list-wrap').style.display='none';
+  document.getElementById('blocoVer').style.display='none';
+  document.getElementById('btnEnviar').style.display='none';
+  document.getElementById('btnEnviar').disabled=false;
+  document.getElementById('btnEnviar').innerText='ENVIAR PARA LIBERAÇÃO';
+
+  document.getElementById('pWrap').style.display='none';
+  document.getElementById('pBar').style.width='0%';
+  document.getElementById('pBar').innerText='0%';
+  if(progressoInterval) clearInterval(progressoInterval);
+  progresso=0;
+
+  document.getElementById('btn').disabled=false;
+  document.getElementById('btnVer').disabled=false;
+
+  let preview = document.getElementById('previewZapImg');
+  if(preview) preview.remove();
+
+  let msgEl=document.getElementById('msg');
+  msgEl.style.background=''; msgEl.style.border=''; msgEl.style.color='';
+  msgEl.style.display='block';
+  msgEl.innerText='Tela limpa - selecione o ciclo e clique em BUSCAR';
+}
+function setProgresso(p,txt){
+  let w=document.getElementById('pWrap');
+  let b=document.getElementById('pBar');
+  if(w) w.style.display='block';
+  if(b){
+    b.style.width=p+'%';
+    b.innerText=txt||p+'%';
+  }
 }
