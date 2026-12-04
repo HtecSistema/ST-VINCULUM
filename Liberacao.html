@@ -12,6 +12,7 @@
 <div class="top">
   <select id="ciclo"><option value="TODOS">TODOS</option><option value="1">CICLO 1</option><option value="2">CICLO 2</option><option value="3">CICLO 3</option><option value="4">CICLO 4</option></select>
   <button id="btn" onclick="gerar()">BUSCAR</button>
+  <button id="btnVer" onclick="verLiberacao()">VER</button>
   <button id="btnLimpar" onclick="limparTudo()">LIMPAR</button>
 </div>
 <div class="progress-wrap" id="pWrap"><div class="progress-bar" id="pBar">0%</div></div>
@@ -26,6 +27,14 @@
 <div class="list-wrap" id="lista" tabindex="0">
 <table id="tab">
 <thead><tr><th><input type="checkbox" id="chkTodos" onclick="marcarTodos(this.checked)"></th><th>CONGREGAÇÃO</th><th>MATRÍCULA</th><th>NOME</th><th>CICLO</th><th>TESTE</th><th>NOTA</th><th>CONTATO</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+
+<div style="margin-top:10px;font-size:11px;color:#22c55e;font-weight:900">📋 JÁ ENVIADO PARA LIBERAÇÃO - VER</div>
+<div class="list-wrap-ver" id="listaVer">
+<table id="tabVer">
+<thead><tr><th><input type="checkbox" id="chkTodosVer" onclick="marcarTodosVer(this.checked)"></th><th>CONGREGAÇÃO</th><th>MATRÍCULA</th><th>NOME</th><th>CICLO</th><th>TESTE</th><th>NOTA</th><th>CONTATO</th></tr></thead>
 <tbody></tbody>
 </table>
 </div>
