@@ -94,13 +94,12 @@ function mostraTabela(dados){
   let arr = dados;
   if(dados && dados.data) arr = dados.data;
   if(!Array.isArray(arr)) arr=[];
-  if(arr.length>0 && typeof arr[0]==='object' &&!Array.isArray(arr[0])){
+  if(arr.length>0 && typeof arr[0]==='object' && !Array.isArray(arr[0])){
     arr = arr.map(it=>[it.MATRICULA||it.A||it[0]||'', it.CONGREGACAO||it.D||it[1]||'', it.CONTATO||it.C||it[2]||'', it.NOME||it.B||it[3]||'', it.CICLO||it.E||it[4]||'', it.TESTE||it.F||it[5]||'', it.NOTA||it.G||it[6]||'']);
   }
   allDados=arr||[];
   idxSelecionado=-1;
   render(allDados);
-  document.getElementById('blocoVer').style.display='block';
   finalizarProgresso();
   salvarPersistencia();
   let cicloSel = document.getElementById('ciclo').value;
@@ -109,6 +108,8 @@ function mostraTabela(dados){
   document.getElementById('lista').focus();
   if(allDados.length>0){
     document.getElementById('btnEnviar').style.display='block';
+    document.getElementById('btnEnviar').disabled=false;
+    document.getElementById('btnEnviar').innerText='ENVIAR PARA LIBERAÇÃO';
   }else{
     document.getElementById('btnEnviar').style.display='none';
   }
@@ -147,7 +148,6 @@ function render(dados){
   let tb=document.querySelector('#tab tbody');tb.innerHTML='';
   if(!dados.length){
     tb.innerHTML='<tr><td colspan=8 style="text-align:center">NENHUM</td></tr>';
-    document.getElementById('btnEnviar').style.display='none';
     return;
   }
   dados.forEach((l,i)=>{
@@ -345,12 +345,31 @@ function gerar(){
   document.querySelector('.list-wrap').style.display='none';
   document.getElementById('btn').disabled=true;
   document.getElementById('btnEnviar').style.display='none';
-  iniciarProgressoFake(ciclo);
+  setProgresso(10,'BUSCANDO CICLO '+ciclo+'...');
   document.getElementById('msg').innerText='Buscando ciclo '+ciclo+'...';
   let agora=new Date().toLocaleString('pt-BR');
-  let s=document.createElement('script');s.src=URL_WEBAPP+"?action=executarliberacao&data="+encodeURIComponent(agora)+"&ciclo="+encodeURIComponent(ciclo)+"&callback=mostraResultado&t="+Date.now();document.body.appendChild(s);
+  let s=document.createElement('script');
+  s.src=URL_WEBAPP+"?action=executarliberacao&data="+encodeURIComponent(agora)+"&ciclo="+encodeURIComponent(ciclo)+"&callback=mostraResultado&t="+Date.now();
+  s.onerror = function(){
+    setProgresso(0,'ERRO');
+    document.getElementById('msg').innerText='ERRO: Apps Script não respondeu';
+    document.getElementById('btn').disabled=false;
+    document.getElementById('btnEnviar').style.display='none';
+  };
+  document.body.appendChild(s);
+
+  setTimeout(()=>{
+    if(document.getElementById('btn').disabled){
+      setProgresso(0,'TIMEOUT');
+      document.getElementById('msg').innerText='TIMEOUT: O Apps Script não retornou em 20s';
+      document.getElementById('btn').disabled=false;
+      document.getElementById('btnEnviar').style.display='none';
+    }
+  }, 20000);
 }
 function cbLog(r){ console.log('Logado na nova:', r); }
+
+
 
 async function enviarParaLiberacao(){
   let selecionados = pegarSelecionados();
