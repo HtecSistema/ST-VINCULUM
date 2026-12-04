@@ -25,7 +25,7 @@ body{font-family:Arial;background:#0a1224;color:#fff;padding:4px;display:flex;fl
 .filtros{display:flex;gap:6px;padding:6px;background:#1e293b;border-radius:6px;width:100%;max-width:1100px;margin-top:4px;margin-left:0}
 .filtros input{flex:1;background:#0f172a;color:#fff;border:1px solid #334155;padding:7px 8px;border-radius:6px;font-size:12px}
 #msg{font-size:11px;color:#22c55e;padding:4px 2px;font-weight:700;width:100%;max-width:1100px;margin-left:0}
-.list-wrap{margin-top:4px;background:#fff;border-radius:4px;height:70vh;overflow:auto;width:100%;max-width:1100px;outline:none;margin-left:0;display:none}
+.list-wrap{margin-top:4px;background:#fff;border-radius:4px;height:294px;overflow:auto;width:100%;max-width:1100px;outline:none;margin-left:0;display:none}
 table{width:100%;border-collapse:collapse;table-layout:fixed}
 thead th{background:#101b30;color:#fff;font-size:10px;font-weight:700;padding:6px 5px;text-align:left;position:sticky;top:0;z-index:2;white-space:nowrap}
 
@@ -47,7 +47,7 @@ tbody td:nth-child(5){text-align:center}
 tbody td:nth-child(7){text-align:right!important}
 
 /* deixa o checkbox clicável e grandinho */
-input.chkLiberar, #chkTodos{
+input.chkLiberar, #chkTodos, input.chkVer, #chkTodosVer{
   width:16px;
   height:16px;
   cursor:pointer;
@@ -62,3 +62,28 @@ tbody tr.selecionada td{color:#fff!important}
 td.nota{color:#dc2626!important;font-weight:900}
 tbody tr.selecionada td.nota{color:#fff!important}
 tbody tr.selecionada:hover{background:#1d4ed8!important}
+
+#btnVer{background:#f59e0b;color:#000}
+.list-wrap-ver{margin-top:4px;background:#fff;border-radius:4px;height:294px;overflow:auto;width:100%;max-width:1100px;outline:none;margin-left:0}
+.list-wrap-ver table{width:100%;border-collapse:collapse;table-layout:fixed}
+.list-wrap-ver thead th{background:#101b30;color:#fff;font-size:10px;font-weight:700;padding:6px 5px;text-align:left;position:sticky;top:0;z-index:2;white-space:nowrap}
+.list-wrap-ver th:nth-child(1){width:28px;text-align:center!important}
+.list-wrap-ver th:nth-child(2){width:220px;text-align:left!important}
+.list-wrap-ver th:nth-child(3){width:60px;text-align:right!important}
+.list-wrap-ver th:nth-child(4){width:155px;text-align:left!important}
+.list-wrap-ver th:nth-child(5){width:50px;text-align:center!important}
+.list-wrap-ver th:nth-child(6){width:80px;text-align:left!important}
+.list-wrap-ver th:nth-child(7){width:38px;text-align:right!important}
+.list-wrap-ver th:nth-child(8){width:80px;text-align:left!important}
+.list-wrap-ver tbody td{padding:3px 5px;font-size:10.5px;border-bottom:1px solid #d1d5db;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#1e293b;text-align:left;background:transparent}
+.list-wrap-ver tbody td:nth-child(1){text-align:center!important}
+.list-wrap-ver tbody td:nth-child(2){text-align:left!important}
+.list-wrap-ver tbody td:nth-child(3){text-align:right!important;font-weight:700}
+.list-wrap-ver tbody td:nth-child(4){text-transform:uppercase;font-weight:700;text-align:left!important}
+.list-wrap-ver tbody td:nth-child(5){text-align:center!important}
+.list-wrap-ver tbody td:nth-child(6){text-align:left!important}
+.list-wrap-ver tbody td:nth-child(7){text-align:right!important}
+.list-wrap-ver tbody td:nth-child(8){text-align:left!important}
+.list-wrap-ver tbody tr{height:22px;background:#fff}
+.list-wrap-ver tbody tr:hover{background:#a8c6ff!important}
+.list-wrap-ver td.nota{color:#dc2626!important;font-weight:900}
