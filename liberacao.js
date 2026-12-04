@@ -100,6 +100,7 @@ function mostraTabela(dados){
   allDados=arr||[];
   idxSelecionado=-1;
   render(allDados);
+  document.getElementById('blocoVer').style.display='block';
   finalizarProgresso();
   salvarPersistencia();
   let cicloSel = document.getElementById('ciclo').value;
@@ -238,7 +239,7 @@ function limparTudo(){
   }
 
   if(!confirm("Limpar TUDO?\n\nVai apagar:\n- A lista da tela\n- A guia LIBERACAO na planilha (A2 até J)\n\nContinuar?")) return;
-
+  document.getElementById('blocoVer').style.display='none';
   let preview = document.getElementById('previewZapImg');
   if(preview) preview.remove();
 
@@ -256,6 +257,7 @@ function limparTudo(){
 }
 
 function mostraLimpo(retorno){
+  document.getElementById('blocoVer').style.display='none';
   clearInterval(progressoInterval);
   setProgresso(100,'LIMPO 100%');
   setTimeout(()=>{document.getElementById('pWrap').style.display='none';},1200);
@@ -526,6 +528,7 @@ function verLiberacao(){
 }
 
 function mostraTabelaVer(dados){
+  document.getElementById('blocoVer').style.display='block';
   let arr = dados;
   if(dados && dados.data) arr = dados.data;
   if(!Array.isArray(arr)) arr=[];
