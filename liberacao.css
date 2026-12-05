@@ -87,3 +87,11 @@ tbody tr.selecionada:hover{background:#1d4ed8!important}
 .list-wrap-ver tbody tr{height:22px;background:#fff}
 .list-wrap-ver tbody tr:hover{background:#a8c6ff!important}
 .list-wrap-ver td.nota{color:#dc2626!important;font-weight:900}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:9999}
+.modal-box{background:#fff;border-radius:16px;padding:22px;max-width:420px;width:90%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.modal-box h3{margin:0 0 10px;color:#0f2a4a;font-size:20px}
+.modal-box p{color:#475569;font-size:14px;line-height:1.5;white-space:pre-line;margin:0 0 18px}
+.modal-btns{display:flex;gap:10px;justify-content:center}
+.btn-cancel{background:#e2e8f0;color:#0f2a4a;padding:12px 20px;border-radius:10px;border:0;font-weight:900;cursor:pointer}
+.btn-ok{background:#dc2626;color:#fff;padding:12px 20px;border-radius:10px;border:0;font-weight:900;cursor:pointer}
