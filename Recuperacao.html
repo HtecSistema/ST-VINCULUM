@@ -148,7 +148,7 @@ async function recuperar(){
           <div style="font-size:12px;font-weight:800;color:#334155;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${it.MATRICULA||matAtual} - ${nome}</div>
           <div style="font-size:11px;color:#64748b;margin-top:2px">📍 ${cong}</div>
         </div>
-        <button data-link="${link.replace(/"/g,'')}" data-cod="${codRecup}" data-ciclo="${ciclo}" data-mat="${it.MATRICULA||matAtual}" data-nome="${nome}" data-cong="${cong}" data-zap="${String(it.CONTATO||it.C||'').trim()}" onclick="abrirRecuperacao(this)" style="background:${manut?'#f59e0b':(jaFeito?'#16a34a':'#0f766e')};color:#fff;border:0;padding:11px 16px;border-radius:10px;font-weight:900;font-size:12px;cursor:pointer;min-width:82px;flex-shrink:0;box-shadow:0 4px 10px rgba(0,0,0,0.15)">${manut?'🚧 Manutenção':(jaFeito?'✅ VISTO':'ABRIR')}</button>
+        <button data-link="${link.replace(/"/g,'')}" data-cod="${codRecup}" data-ciclo="${ciclo}" data-mat="${it.MATRICULA||matAtual}" data-nome="${nome}" data-cong="${cong}" data-zap="${String(it.CONTATO||it.C||'').trim()}" onclick="abrirRecuperacao(this)" style="background:${manut?'#f59e0b':(jaFeito?'#16a34a':'#0f766e')};color:#fff;border:0;padding:11px 16px;border-radius:10px;font-weight:900;font-size:12px;cursor:pointer;min-width:82px;flex-shrink:0;box-shadow:0 4px 10px rgba(0,0,0,0.15)">${manut?'🚧 Manutenção':(jaFeito?'✅ Acessou':'ABRIR')}</button>
       </div>`;
     }).join('');
   }catch(e){ div.innerHTML='ERRO: '+e.message; }
