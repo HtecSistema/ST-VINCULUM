@@ -248,9 +248,9 @@ function limparTudo(){
     document.getElementById('pWrap').style.display='none';
     return;
   }
-
-  if(!confirm("Limpar TUDO?\n\nVai apagar:\n- A lista da tela\n- A guia LIBERACAO na planilha (A2 até J)\n\nContinuar?")) return;
-  document.getElementById('blocoVer').style.display='none';
+  document.getElementById('modalLimpar').style.display='flex';
+  return;
+    document.getElementById('blocoVer').style.display='none';
   let preview = document.getElementById('previewZapImg');
   if(preview) preview.remove();
 
@@ -262,6 +262,27 @@ function limparTudo(){
   document.getElementById('msg').innerText='Limpando LIBERACAO A2:J...';
 
   // 4 - CHAMA COM O NOME EXATO DO BACK - via <script> igual o BUSCAR
+  let s=document.createElement('script');
+  s.src=URL_WEBAPP+"?action=limparliberacaoa2j&callback=mostraLimpo&t="+Date.now();
+  document.body.appendChild(s);
+}
+
+function fecharModalLimpar(){
+  document.getElementById('modalLimpar').style.display='none';
+}
+
+function confirmarLimparTudo(){
+  document.getElementById('modalLimpar').style.display='none';
+  document.getElementById('blocoVer').style.display='none';
+  let preview = document.getElementById('previewZapImg');
+  if(preview) preview.remove();
+
+  document.querySelector('.list-wrap').style.display='none';
+  document.getElementById('btnEnviar').style.display='none';
+  document.getElementById('btn').disabled=true;
+  iniciarProgressoFake('LIMPAR');
+  document.getElementById('msg').innerText='Limpando LIBERACAO A2:J...';
+
   let s=document.createElement('script');
   s.src=URL_WEBAPP+"?action=limparliberacaoa2j&callback=mostraLimpo&t="+Date.now();
   document.body.appendChild(s);
@@ -641,7 +662,8 @@ function marcarTodosVer(m){
 
 
 function limparTela(){
-  if(!confirm("Limpar TELA?\n\nVai zerar:\n- Lista principal\n- Lista do VER\n- Todos os checks\n- MAT / NOME / CONG\n- Ciclo volta pra TODOS\n- Barra de progresso\n- Mensagem\n\nNÃO vai apagar a planilha.")) return;
+    document.getElementById('modalLimparTela').style.display='flex';
+  return;
 
   try{
     localStorage.removeItem(KEY_FILTRO);
@@ -695,6 +717,67 @@ function limparTela(){
   msgEl.style.display='block';
   msgEl.innerText='Tela limpa - selecione o ciclo e clique em BUSCAR';
 }
+
+function fecharModalLimparTela(){
+  document.getElementById('modalLimparTela').style.display='none';
+}
+
+function confirmarLimparTela(){
+  document.getElementById('modalLimparTela').style.display='none';
+
+  try{
+    localStorage.removeItem(KEY_FILTRO);
+    localStorage.removeItem(KEY_DADOS);
+    localStorage.removeItem(KEY_CICLO);
+    localStorage.removeItem(KEY_DADOS_VER);
+  }catch(e){}
+
+  document.getElementById('fMat').value='';
+  document.getElementById('fNome').value='';
+  document.getElementById('fCong').value='';
+  document.getElementById('ciclo').value='TODOS';
+
+  allDados=[];
+  dadosVisiveis=[];
+  dadosSelecionados=[];
+  dadosVer=[];
+  idxSelecionado=-1;
+
+  let tb=document.querySelector('#tab tbody');
+  if(tb) tb.innerHTML='';
+
+  let tbVer=document.querySelector('#tabVer tbody');
+  if(tbVer) tbVer.innerHTML='';
+
+  let chk=document.getElementById('chkTodos');
+  if(chk) chk.checked=false;
+  let chkVer=document.getElementById('chkTodosVer');
+  if(chkVer) chkVer.checked=false;
+
+  document.querySelector('.list-wrap').style.display='none';
+  document.getElementById('blocoVer').style.display='none';
+  document.getElementById('btnEnviar').style.display='none';
+  document.getElementById('btnEnviar').disabled=false;
+  document.getElementById('btnEnviar').innerText='ENVIAR PARA LIBERAÇÃO';
+
+  document.getElementById('pWrap').style.display='none';
+  document.getElementById('pBar').style.width='0%';
+  document.getElementById('pBar').innerText='0%';
+  if(progressoInterval) clearInterval(progressoInterval);
+  progresso=0;
+
+  document.getElementById('btn').disabled=false;
+  document.getElementById('btnVer').disabled=false;
+
+  let preview = document.getElementById('previewZapImg');
+  if(preview) preview.remove();
+
+  let msgEl=document.getElementById('msg');
+  msgEl.style.background=''; msgEl.style.border=''; msgEl.style.color='';
+  msgEl.style.display='block';
+  msgEl.innerText='Tela limpa - selecione o ciclo e clique em BUSCAR';
+}
+
 function setProgresso(p,txt){
   let w=document.getElementById('pWrap');
   let b=document.getElementById('pBar');
