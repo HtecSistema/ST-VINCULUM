@@ -8,6 +8,29 @@
 <link rel="stylesheet" href="liberacao.css">
 </head>
 <body>
+<div class="modal-overlay" id="modalLimpar">
+  <div class="modal-box">
+    <h3>🧹 Limpar TUDO?</h3>
+    <p>Vai limpar a lista da tela e RECUPERAÇÃO em dados.
+Desejas Continuar?</p>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="fecharModalLimpar()">Não</button>
+      <button class="btn-ok" onclick="confirmarLimparTudo()">Sim</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalLimparTela">
+  <div class="modal-box">
+    <h3>🧹 Limpar TELA?</h3>
+    <p>Desejas limpar o formulario?</p>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="fecharModalLimparTela()">Não</button>
+      <button class="btn-ok" onclick="confirmarLimparTela()">Sim</button>
+    </div>
+  </div>
+</div>
+
 <div class="cabecalho">📋 PAINEL DE LIBERAÇÃO - ALUNOS ABAIXO DE 70</div>
 <div class="top">
   <select id="ciclo"><option value="TODOS">TODOS</option><option value="1">CICLO 1</option><option value="2">CICLO 2</option><option value="3">CICLO 3</option><option value="4">CICLO 4</option></select>
