@@ -289,20 +289,25 @@ function copiar(){ const falta=listaRel.filter(x=>!x.emDados).map(x=>x.mat); if(
 
 function montarGraficos(linhasFiltradas, soDadosTotalGlobal){
   const temFiltro = (document.getElementById('fMat').value||'').trim()!=='' || (document.getElementById('fNome').value||'').trim()!=='' || (document.getElementById('fCong').value||'').trim()!=='' || (document.getElementById('q').value||'').trim()!=='' || (document.getElementById('fSexo').value||'')!=='' || (document.getElementById('fStatus').value||'')!=='';
-  let ativos, desist, soDados;
+  
+  let ativos, desist, soDados, baseGraf;
+  
   if(temFiltro && linhasFiltradas){
     ativos = linhasFiltradas.filter(x=>x.emDados && !x.soDados).length;
     desist = linhasFiltradas.filter(x=>!x.emDados && Number(x.qtdTestes ?? x.qtd ?? x.totalTestes ?? 0) < 52).length;
     soDados = linhasFiltradas.filter(x=>!!x.soDados).length;
+    baseGraf = linhasFiltradas.filter(x=>!x.soDados);
   } else {
     ativos = listaRel.filter(x=>x.emDados).length;
     desist = listaRel.filter(x=>!x.emDados && Number(x.qtdTestes ?? x.qtd ?? x.totalTestes ?? 0) < 52).length;
     soDados = (soDadosTotalGlobal!=null ? soDadosTotalGlobal : listaDados.length - ativos);
+    baseGraf = listaRel;
   }
+  
   const totalGeral = ativos + desist;
   const perc = totalGeral ? Math.round(desist/totalGeral*100) : 0;
   const pAt = totalGeral ? Math.round(ativos/totalGeral*100) : 0;
-  const pSoDados = totalGeral ? Math.round(soDados/totalGeral*100) : 0;
+  
   document.getElementById('gAtivos').textContent = ativos;
   document.getElementById('gDesist').textContent = desist;
   document.getElementById('gSoDados').textContent = soDados;
@@ -310,8 +315,8 @@ function montarGraficos(linhasFiltradas, soDadosTotalGlobal){
   document.getElementById('gPerc').textContent = perc + '%';
   document.getElementById('donut').style.background = 'conic-gradient(#10b981 0% '+pAt+'%, #ef4444 '+pAt+'% 100%)';
   document.getElementById('gLegenda').textContent = ativos + ' ativos | ' + desist + ' desistentes = ' + totalGeral + ' total | ' + soDados + ' So se inscreveram (já contidos no total)';
+  
   try{
-    let baseGraf = listaRel;
     let qAprov = baseGraf.filter(x=>x.statusAprovacao==='APROVADO').length;
     let qRecup = baseGraf.filter(x=>x.statusAprovacao==='RECUPERACAO').length;
     let qEmTestes = baseGraf.filter(x=>{ let qtd2=Number(x.qtdTestes ?? x.qtd ?? x.totalTestes ?? 0); return !x.soDados && qtd2>0 && qtd2<52; }).length;
