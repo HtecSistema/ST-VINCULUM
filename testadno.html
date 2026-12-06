@@ -99,7 +99,7 @@ td.r{text-align:right}
   </div>
   <div class="foot"><span>HtecSistemas</span><span class="mono" id="foot">aguardando</span></div>
   <div id="secGraficos" style="margin-top:16px;display:grid;gap:12px">
-    <h2 style="font-size:16px">📊 Visão Geral ST-Vinculum</h2>
+<h2 style="font-size:16px">📊 Visão Geral ST-Vinculum <span id="tituloCong" style="color:#2563eb"></span></h2>
     <div style="display:grid;grid-template-columns:1.2fr 2fr;gap:12px">
       <div class="card" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
         <div class="donut" id="donut"><div class="donutCenter"><b id="gPerc" style="font-size:24px">0%</b><div style="font-size:11px;color:#64748b">desistência</div></div></div>
@@ -227,6 +227,14 @@ function aplicarFiltro(){
   document.getElementById('countFalta').textContent=faltaTotal+' Em Dados de Tetes';
   document.getElementById('countSoDados').textContent=soDadosTotal+' So se inscrever';
   document.getElementById('info').textContent='DADOS: '+listaDados.length+' | RELTODOS: '+listaRel.length+' | FALTA: '+faltaTotal+' | EM AMBOS: '+emAmbos+' | SÓ DADOS: '+soDadosTotal;
+const tituloCong = document.getElementById('tituloCong');
+if(tituloCong){
+  if(fCong){
+    tituloCong.textContent = ' - ' + fCong.toUpperCase();
+  } else {
+    tituloCong.textContent = '';
+  }
+}
   LINHAS_ATUAIS = linhas;
   render(linhas);
   montarGraficos(linhas, soDadosTotal);
