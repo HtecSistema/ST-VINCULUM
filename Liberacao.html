@@ -31,6 +31,17 @@ Desejas Continuar?</p>
   </div>
 </div>
 
+<div class="modal-overlay" id="modalSistema">
+  <div class="modal-box">
+    <h3>⚠️ Atenção</h3>
+    <p id="txtSistema"></p>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="fecharModalSistema()">Não</button>
+      <button class="btn-ok" onclick="confirmarModalSistema()">Sim</button>
+    </div>
+  </div>
+</div>
+
 <div class="cabecalho">📋 PAINEL DE LIBERAÇÃO - ALUNOS ABAIXO DE 70</div>
 <div class="top">
   <select id="ciclo"><option value="TODOS">TODOS</option><option value="1">CICLO 1</option><option value="2">CICLO 2</option><option value="3">CICLO 3</option><option value="4">CICLO 4</option></select>
@@ -47,7 +58,11 @@ Desejas Continuar?</p>
   <input id="fCong" placeholder="CONG" autocomplete="off" oninput="filtrar()">
 </div>
 
-<button id="btnEnviar" onclick="enviarParaLiberacao()">ENVIAR PARA LIBERAÇÃO</button>
+<button id="btnEnviar" onclick="enviarParaLiberacao()">LIBERAR</button>
+<div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap">
+  <button id="btnExcluirLista" onclick="excluirMarcadosDaLista()" style="background:#dc2626;color:#fff;padding:10px 16px;border-radius:8px;border:0;font-weight:900;cursor:pointer">🗑️ EXCLUIR ITEM</button>
+  <span style="font-size:11px;color:#9ca3af;align-self:center">Só tira da tela, NÃO apaga da planilha</span>
+</div>
 <div id="msg"></div>
 <div class="list-wrap" id="lista" tabindex="0">
 <table id="tab">
@@ -58,6 +73,10 @@ Desejas Continuar?</p>
 
 <div id="blocoVer" style="display:none">
 <div style="margin-top:10px;font-size:11px;color:#22c55e;font-weight:900">📋 JÁ ENVIADO PARA LIBERAÇÃO - VER</div>
+<div style="display:flex;gap:10px;margin:10px 0;flex-wrap:wrap">
+  <button id="btnExcluirMarcados" onclick="excluirMarcadosVer()" style="background:#dc2626;color:#fff;padding:10px 16px;border-radius:8px;border:0;font-weight:900;cursor:pointer">🗑️ EXCLUIR ITEM</button>
+  <span id="msgExcluirVer" style="font-size:12px;font-weight:700;color:#dc2626;align-self:center"></span>
+</div>
 <div class="list-wrap-ver" id="listaVer">
 <table id="tabVer">
 <thead><tr><th><input type="checkbox" id="chkTodosVer" onclick="marcarTodosVer(this.checked)"></th><th>CONGREGAÇÃO</th><th>MATRÍCULA</th><th>NOME</th><th>CICLO</th><th>TESTE</th><th>NOTA</th><th>CONTATO</th></tr></thead>
