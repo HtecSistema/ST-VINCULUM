@@ -3,10 +3,34 @@ const URL_LOG = "https://script.google.com/macros/s/AKfycbxAwYpt5cBWB3IMmQ1nfZUK
 let allDados=[]; let dadosVisiveis=[]; let progressoInterval=null; let progresso=0;
 let idxSelecionado=-1;
 let dadosSelecionados=[];
+let dadosVer = [];
 
 const KEY_FILTRO = "filtroLiberacao70";
 const KEY_DADOS = "dadosLiberacao70";
 const KEY_CICLO = "cicloLiberacao70";
+
+
+let acaoModalSistema = null;
+
+function msgSistema(txt, aoConfirmar){
+  document.getElementById('txtSistema').innerText = txt;
+  document.getElementById('modalSistema').style.display = 'flex';
+  acaoModalSistema = aoConfirmar || null;
+}
+
+function fecharModalSistema(){
+  document.getElementById('modalSistema').style.display = 'none';
+  acaoModalSistema = null;
+}
+
+function confirmarModalSistema(){
+  document.getElementById('modalSistema').style.display = 'none';
+  let f = acaoModalSistema;
+  acaoModalSistema = null;
+  if(f) f();
+}
+
+function cbLog(){}
 
 function normalizar(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim(); }
 function salvarPersistencia(){
@@ -177,12 +201,41 @@ function render(dados){
   if(chkTodos) chkTodos.checked=true;
 }
 
+let dadosVerTodos = [];
+
+function renderVer(dados){
+  let tb = document.querySelector('#tabVer tbody');
+  if(!tb) return;
+  tb.innerHTML = '';
+  if(!dados.length){
+    tb.innerHTML = '<tr><td colspan=8 style="text-align:center">NENHUM ENVIADO AINDA</td></tr>';
+    return;
+  }
+  dados.forEach((l,i)=>{
+    let num = String(l[5]||'').replace(/\D/g,'');
+    let teste = 'TESTE '+num.padStart(2,'0');
+    let ciclo = String(l[4]||'');
+    if(ciclo && !String(ciclo).toUpperCase().includes('CICLO')) ciclo = 'CICLO '+String(ciclo).replace(/\D/g,'').padStart(2,'0');
+    let cong = String(l[1]||'').toUpperCase();
+    let nome = String(l[3]||'').toUpperCase();
+    let tr = document.createElement('tr');
+    tr.innerHTML = `<td><input type="checkbox" class="chkVer" data-pos="${i}"></td><td title="${cong}">${cong}</td><td>${l[0]||''}</td><td title="${nome}">${nome}</td><td>${ciclo}</td><td>${teste}</td><td class="nota">${l[6]||''}</td><td>${l[2]||''}</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+
 function filtrar(){
   let m=normalizar(document.getElementById('fMat').value);
   let n=normalizar(document.getElementById('fNome').value);
   let c=normalizar(document.getElementById('fCong').value);
   salvarPersistencia();
-  if(!m&&!n&&!c){render(allDados);document.getElementById('msg').innerText=allDados.length+' registros';return;}
+  if(!m&&!n&&!c){
+    render(allDados);
+    if(dadosVerTodos.length){ dadosVer = dadosVerTodos; renderVer(dadosVerTodos); }
+    document.getElementById('msg').innerText=allDados.length+' registros';
+    return;
+  }
   let f=allDados.filter(l=>{
     let mat=normalizar(l[0]);
     let nome=normalizar(l[3]);
@@ -190,6 +243,16 @@ function filtrar(){
     return (!m||mat.includes(m))&&(!n||nome.includes(n))&&(!c||cong.includes(c));
   });
   idxSelecionado=-1; render(f);document.getElementById('msg').innerText=f.length+' de '+allDados.length;
+  if(dadosVerTodos.length){
+    let fv=dadosVerTodos.filter(l=>{
+      let mat=normalizar(l[0]);
+      let nome=normalizar(l[3]);
+      let cong=normalizar(l[1]);
+      return (!m||mat.includes(m))&&(!n||nome.includes(n))&&(!c||cong.includes(c));
+    });
+    dadosVer = fv;
+    renderVer(fv);
+  }
 }
 
 // ===== LIMPAR - IGUAL O BUSCAR / gerar() =====
@@ -624,11 +687,20 @@ function verLiberacao(){
     return;
   }
 
+  iniciarProgressoFake('RECUPERAÇÃO');
+  document.getElementById('msg').innerText = 'Buscando EM RECUPERAÇÃO...';
+
   let s=document.createElement('script');
   s.src=URL_WEBAPP+"?action=getliberacao&callback=mostraTabelaVer&t="+Date.now();
   document.body.appendChild(s);
 }
+
 function mostraTabelaVer(dados){
+  clearInterval(progressoInterval);
+  setProgresso(100,'FINALIZADO 100%');
+  setTimeout(()=>{document.getElementById('pWrap').style.display='none';},1200);
+  document.getElementById('msg').innerText = 'EM RECUPERAÇÃO carregada';
+
   document.getElementById('blocoVer').style.display='block';
   let arr = dados;
   if(dados && dados.data) arr = dados.data;
@@ -636,30 +708,22 @@ function mostraTabelaVer(dados){
   if(arr.length>0 && typeof arr[0]==='object' && !Array.isArray(arr[0])){
     arr = arr.map(it=>[it.MATRICULA||it.A||it[0]||'', it.CONGREGACAO||it.D||it[1]||'', it.CONTATO||it.C||it[2]||'', it.NOME||it.B||it[3]||'', it.CICLO||it.E||it[4]||'', it.TESTE||it.F||it[5]||'', it.NOTA||it.G||it[6]||'']);
   }
+  dadosVerTodos = arr;
+  dadosVer = arr;
   let tb=document.querySelector('#tabVer tbody');
   tb.innerHTML='';
   if(!arr.length){
     tb.innerHTML='<tr><td colspan=8 style="text-align:center">NENHUM ENVIADO AINDA</td></tr>';
     return;
   }
-  arr.forEach(l=>{
-    let num=String(l[5]||'').replace(/\D/g,'');
-    let teste='TESTE '+num.padStart(2,'0');
-    let ciclo=String(l[4]||'');
-    if(ciclo && !String(ciclo).toUpperCase().includes('CICLO')) ciclo='CICLO '+String(ciclo).replace(/\D/g,'').padStart(2,'0');
-    let cong=String(l[1]||'').toUpperCase();
-    let nome=String(l[3]||'').toUpperCase();
-    let tr=document.createElement('tr');
-    tr.innerHTML=`<td><input type="checkbox" class="chkVer"></td><td title="${cong}">${cong}</td><td>${l[0]||''}</td><td title="${nome}">${nome}</td><td>${ciclo}</td><td>${teste}</td><td class="nota">${l[6]||''}</td><td>${l[2]||''}</td>`;
-    tb.appendChild(tr);
-  });
+
+renderVer(arr);
 }
+
 
 function marcarTodosVer(m){
   document.querySelectorAll('.chkVer').forEach(c=>c.checked=m);
 }
-
-
 
 function limparTela(){
     document.getElementById('modalLimparTela').style.display='flex';
@@ -785,5 +849,107 @@ function setProgresso(p,txt){
   if(b){
     b.style.width=p+'%';
     b.innerText=txt||p+'%';
+  }
+}
+
+function excluirMarcadosDaLista(){
+  let selecionados = pegarSelecionados();
+
+  if(!selecionados.length){
+    msgSistema("Marca pelo menos 1 na lista pra excluir da tela", null);
+    return;
+  }
+
+  let textoExcluir = selecionados.length === 1
+    ? "Desejas excluir o item da lista?"
+    : "Desejas excluir os " + selecionados.length + " itens da lista?";
+  msgSistema(textoExcluir, ()=>{
+    let chavesExcluir = new Set(selecionados.map(l => {
+      let mat = String(l[0] || '').trim();
+      let ciclo = String(l[4] || '').replace(/\D/g,'').padStart(2,'0');
+      let teste = String(l[5] || '').replace(/\D/g,'').padStart(2,'0');
+      return mat + '|' + ciclo + '|' + teste;
+    }));
+
+    allDados = allDados.filter(l => {
+      let mat = String(l[0] || '').trim();
+      let ciclo = String(l[4] || '').replace(/\D/g,'').padStart(2,'0');
+      let teste = String(l[5] || '').replace(/\D/g,'').padStart(2,'0');
+      return !chavesExcluir.has(mat + '|' + ciclo + '|' + teste);
+    });
+
+    if(dadosSelecionados && dadosSelecionados.length){
+      dadosSelecionados = dadosSelecionados.filter(l => {
+        let mat = String(l[0] || '').trim();
+        let ciclo = String(l[4] || '').replace(/\D/g,'').padStart(2,'0');
+        let teste = String(l[5] || '').replace(/\D/g,'').padStart(2,'0');
+        return !chavesExcluir.has(mat + '|' + ciclo + '|' + teste);
+      });
+    }
+
+    let m = normalizar(document.getElementById('fMat').value);
+    let n = normalizar(document.getElementById('fNome').value);
+    let c = normalizar(document.getElementById('fCong').value);
+    if(!m && !n && !c){ render(allDados); } else { filtrar(); }
+    salvarPersistencia();
+
+    document.getElementById('msg').innerText = allDados.length + ' registros - ' + selecionados.length + ' removido(s) da lista';
+    atualizarMsgSelecionados();
+    if(!allDados.length){
+      document.getElementById('btnEnviar').style.display = 'none';
+    }
+  });
+}
+
+function excluirMarcadosVer(){
+  let selecionados = [];
+  document.querySelectorAll('.chkVer:checked').forEach(chk=>{
+    let pos = parseInt(chk.dataset.pos);
+    if(isNaN(pos)) return;
+    let item = dadosVer[pos];
+    if(item) selecionados.push(item);
+  });
+
+  if(!selecionados.length){
+    msgSistema("Marque pelo menos 1 na lista EM RECUPERAÇÃO para excluir", null);
+    return;
+  }
+
+  let listaTxt = selecionados.map(l => l[0] + ' - ' + l[3] + ' - CICLO ' + String(l[4]).replace(/\D/g,'') + ' - TESTE ' + String(l[5]).replace(/\D/g,'')).join('\n');
+
+  msgSistema("EXCLUIR " + selecionados.length + " registro(s) da LIBERAÇÃO?\n\n" + listaTxt + "\n\nQueres excluir item de LIBERACAO?", ()=>{
+    let btn = document.getElementById('btnExcluirMarcados');
+    if(btn){ btn.disabled = true; btn.innerText = 'EXCLUINDO...'; }
+
+    let linhas = [];
+
+    fetch(URL_WEBAPP, {
+      method:'POST',
+      headers:{'Content-Type':'text/plain'},
+      body: JSON.stringify({acao:'excluirliberacao', dados: selecionados, linhas: linhas})
+    })
+    .then(r => r.text())
+    .then(txt => {
+      let res = {};
+      try{ res = JSON.parse(txt); }catch(e){ res = {ok:false, err:txt}; }
+      retornoExcluirVer(res, selecionados.length);
+    })
+    .catch(err => {
+      let dadosEncoded = encodeURIComponent(JSON.stringify(selecionados));
+      let s = document.createElement('script');
+      s.src = URL_WEBAPP + "?acao=excluirliberacao&dados=" + dadosEncoded + "&linhas=" + encodeURIComponent(JSON.stringify(linhas)) + "&callback=retornoExcluirVer&t=" + Date.now();
+      document.body.appendChild(s);
+    });
+  });
+}
+
+function retornoExcluirVer(res, qtd){
+  let btn = document.getElementById('btnExcluirMarcados');
+  if(btn){ btn.disabled = false; btn.innerText = '🗑️ EXCLUIR MARCADOS'; }
+  if(res && (res.ok || res.qtd > 0)){
+    document.getElementById('msg').innerText = "✅ " + (res.qtd || qtd) + " excluído(s) da LIBERAÇÃO!";
+    verLiberacao();
+  } else {
+    document.getElementById('msg').innerText = "ERRO ao excluir: " + (res.err || res.message || JSON.stringify(res));
   }
 }
