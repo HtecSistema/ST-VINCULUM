@@ -95,3 +95,21 @@ tbody tr.selecionada:hover{background:#1d4ed8!important}
 .modal-btns{display:flex;gap:10px;justify-content:center}
 .btn-cancel{background:#e2e8f0;color:#0f2a4a;padding:12px 20px;border-radius:10px;border:0;font-weight:900;cursor:pointer}
 .btn-ok{background:#dc2626;color:#fff;padding:12px 20px;border-radius:10px;border:0;font-weight:900;cursor:pointer}
+
+/* ===== SÓ ADICIONADO - NÃO MUDEI NADA ACIMA ===== */
+/* Botões novos no mesmo padrão do #btnEnviar */
+#btnExcluirLista{background:#dc2626;color:#fff;font-weight:900;border:0;border-radius:6px;padding:10px 16px;cursor:pointer;font-size:13px;margin-top:4px;margin-left:0}
+#btnExcluirMarcados{background:#dc2626;color:#fff;font-weight:900;border:0;border-radius:6px;padding:10px 16px;cursor:pointer;font-size:13px}
+
+/* ===== SÓ MOBILE - NÃO MUDA LUGAR DE NADA ===== */
+@media (max-width:640px){
+  body{overflow-x:hidden}
+  .top, .filtros, .cabecalho, #btnEnviar, #btnExcluirLista, .list-wrap, .list-wrap-ver, #msg{max-width:100%}
+  .top button, .top select{font-size:12px;padding:10px 4px;min-height:44px}
+  .filtros input{font-size:14px;padding:10px 8px;min-height:44px}
+  #btnEnviar, #btnExcluirLista, #btnExcluirMarcados{min-height:44px}
+  input.chkLiberar, #chkTodos, input.chkVer, #chkTodosVer{width:22px;height:22px}
+  .list-wrap, .list-wrap-ver{-webkit-overflow-scrolling:touch}
+  .modal-box{width:92%;padding:18px}
+  .modal-btns button{min-height:48px}
+}
