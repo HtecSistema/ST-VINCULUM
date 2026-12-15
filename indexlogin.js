@@ -1,5 +1,5 @@
-// VERIFICA VERSÃO NO GITHUB E FORÇA ATUALIZAR - CORRIGIDO 20261027
-(async ()=>{
+// VERIFICA VERSÃO E PERGUNTA SE QUER ATUALIZAR - DEPOIS DO LOGIN
+async function verificarVersaoNova(){
   try{
     let r;
     try{ 
@@ -12,16 +12,52 @@
     let atual = localStorage.getItem('v_sistema');
     if(!atual){
       localStorage.setItem('v_sistema', j.versao);
-    } else if(atual !== j.versao){
-      localStorage.setItem('v_sistema', j.versao);
-      if('caches' in window){
-        const ks = await caches.keys();
-        ks.forEach(n=>caches.delete(n));
-      }
-      location.reload(true);
+      return;
+    }
+    if(atual !== j.versao){
+      // MOSTRA O MODAL PERGUNTANDO
+      mostrarModalAtualizar(j.versao, atual);
     }
   }catch(e){}
-})();
+}
+
+function mostrarModalAtualizar(nova, atual){
+  let old = document.getElementById('modalAtualizar');
+  if(old) old.remove();
+  let div = document.createElement('div');
+  div.id = 'modalAtualizar';
+  div.style = 'position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:100006;display:flex;align-items:center;justify-content:center;padding:20px';
+  div.innerHTML = `
+  <div style="background:#1E293B;border:1px solid #334155;border-radius:16px;padding:24px 20px;max-width:380px;width:100%;text-align:center;font-family:sans-serif;box-shadow:0 10px 30px rgba(0,0,0,0.5)">
+    <div style="font-size:32px">🔄</div>
+    <div style="font-size:16px;font-weight:900;color:#F1F5F9;margin:10px 0">Nova versão disponível!</div>
+    <div style="font-size:13px;color:#94A3B8;line-height:1.5;text-align:center">
+      Versão atual: <b style="color:#fca5a5">${atual}</b><br>
+      Nova versão: <b style="color:#22c55e">${nova}</b><br><br>
+      Quer atualizar agora?
+    </div>
+    <div style="display:flex;gap:10px;margin-top:20px">
+      <button onclick="atualizarAgora('${nova}')" style="flex:1;background:#16a34a;color:white;border:0;padding:14px;border-radius:10px;font-weight:900;cursor:pointer;font-size:14px">SIM, ATUALIZAR</button>
+      <button onclick="document.getElementById('modalAtualizar').remove()" style="flex:1;background:#475569;color:white;border:0;padding:14px;border-radius:10px;font-weight:900;cursor:pointer;font-size:14px">NÃO, DEPOIS</button>
+    </div>
+  </div>`;
+  document.body.appendChild(div);
+}
+
+async function atualizarAgora(nova){
+  localStorage.setItem('v_sistema', nova);
+  if('caches' in window){
+    const ks = await caches.keys();
+    await Promise.all(ks.map(n=>caches.delete(n)));
+  }
+  // LIMPA TUDO DO SERVICE WORKER
+  if('serviceWorker' in navigator){
+    const regs = await navigator.serviceWorker.getRegistrations();
+    await Promise.all(regs.map(r=>r.unregister()));
+  }
+  location.reload(true);
+}
+
 
 const API_URL = 'https://script.google.com/macros/s/AKfycbxLXw-nu5oXXtjE8HKik_W_bbT9CGjTNJWw-dUm4wWYv-hjcz1dOhMHLxoUTRHGJA3D0A/exec';
 const API_LOG = 'https://script.google.com/macros/s/AKfycbz94-3iCkeVDD7Za2XAYzYL7BtCM3rWWMxGc_9kL-xtpnRoog91IR4KmqgWzLXYHIsb/exec';
@@ -202,7 +238,7 @@ document.getElementById('matricula').placeholder = "MATRÍCULA";
 document.getElementById('matricula').focus(); 
 }
 
-function limparCampos(){ limparCampos_ORIG(); document.getElementById('box-master').style.display='none'; document.getElementById('box-masterlista').style.display='none'; document.getElementById('link-master').style.display='none'; document.getElementById('link-masterlista').style.display='none'; document.getElementById('sep-master').style.display='none'; document.getElementById('sep-masterlista').style.display='none'; document.getElementById('senhamaster').value=''; document.getElementById('senhaMasterLista').value=''; document.getElementById('matriculanova').value=''; document.getElementById('novonomenovo').value=''; document.getElementById('senhanova').value=''; document.getElementById('contato').value=''; document.getElementById('statusMaster5').innerHTML=''; document.getElementById('statusMasterLista').innerHTML=''; let v = document.getElementById('matricula').value.replace(/\D/g,'').padStart(5,'0'); if(["00425","00001","05722"].includes(v)){ document.getElementById('link-master').style.display='flex'; document.getElementById('sep-master').style.display='block'; } if(["00425","00001","05722","05891"].includes(v)){ document.getElementById('link-masterlista').style.display='flex'; document.getElementById('sep-masterlista').style.display='block'; } }
+function limparCampos(){ limparCampos_ORIG(); document.getElementById('box-master').style.display='none'; document.getElementById('box-masterlista').style.display='none'; document.getElementById('link-master').style.display='none'; document.getElementById('link-masterlista').style.display='none'; document.getElementById('sep-master').style.display='none'; document.getElementById('sep-masterlista').style.display='none'; document.getElementById('senhamaster').value=''; document.getElementById('senhaMasterLista').value=''; document.getElementById('matriculanova').value=''; document.getElementById('novonomenovo').value=''; document.getElementById('senhanova').value=''; document.getElementById('contato').value=''; document.getElementById('statusMaster5').innerHTML=''; document.getElementById('statusMasterLista').innerHTML=''; let v = document.getElementById('matricula').value.replace(/\D/g,'').padStart(5,'0'); if(["00425","00001"].includes(v)){ document.getElementById('link-master').style.display='flex'; document.getElementById('sep-master').style.display='block'; } if(["00425","00001","05891"].includes(v)){ document.getElementById('link-masterlista').style.display='flex'; document.getElementById('sep-masterlista').style.display='block'; } }
 
 function enviarParaForm(){ 
   let mat = localStorage.getItem('mat_logada')||''; 
@@ -244,7 +280,7 @@ function mostrarSistema(){
   document.getElementById("user-display").innerText = matFmt + ' - ' + nomeLogado;
 
   // --- SÓ ESSES 3 VEEM A PASTA ADMINISTRAÇÃO ---
-  const adms = ['00425', '00001', '05722'];
+  const adms = ['00425', '00001'];
   const ehAdm = adms.includes(matFmt);
 
   let grupoAdmin = document.getElementById('grupo-admin');
@@ -272,6 +308,7 @@ function mostrarSistema(){
   }, 1200);
   setInterval(()=>{ document.getElementById('hora-atual').innerText = new Date().toLocaleString('pt-BR'); },1000);
   setTimeout(travarIframeAdm, 1000);
+  setTimeout(verificarVersaoNova, 1500);
 }
 
 async function sair(){
@@ -345,9 +382,9 @@ function abrirPrimeiroAcesso(){
   document.getElementById("resultado-email").innerHTML=""; 
 }
 
-function fecharPrimeiroAcesso(){ document.getElementById("box-primeiro-acesso").style.display="none"; document.getElementById("link-primeiro").style.display="flex"; document.getElementById("link-cadastro-novo").style.display="flex"; document.getElementById("link-novo-aluno").style.display="flex"; let v=document.getElementById('matricula').value.replace(/\D/g,'').padStart(5,'0'); if(["00425","00001","05722"].includes(v)){ document.getElementById("link-master").style.display="flex"; document.getElementById("sep-master").style.display="block"; } if(["00425","00001","05722","05891"].includes(v)){ document.getElementById("link-masterlista").style.display="flex"; document.getElementById("sep-masterlista").style.display="block"; } }
+function fecharPrimeiroAcesso(){ document.getElementById("box-primeiro-acesso").style.display="none"; document.getElementById("link-primeiro").style.display="flex"; document.getElementById("link-cadastro-novo").style.display="flex"; document.getElementById("link-novo-aluno").style.display="flex"; let v=document.getElementById('matricula').value.replace(/\D/g,'').padStart(5,'0'); if(["00425","00001"].includes(v)){ document.getElementById("link-master").style.display="flex"; document.getElementById("sep-master").style.display="block"; } if(["00425","00001","05891"].includes(v)){ document.getElementById("link-masterlista").style.display="flex"; document.getElementById("sep-masterlista").style.display="block"; } }
 function abrirCadastroNovo(){ fecharPrimeiroAcesso(); fecharNovoAluno(); fecharMaster(); fecharMasterLista(); abrirAvisoEntradaPendente(); }
-function fecharCadastroNovo(){ document.getElementById('box-cadastro-novo').style.display='none'; document.getElementById('link-cadastro-novo').style.display='flex'; document.getElementById('link-primeiro').style.display='flex'; document.getElementById('link-novo-aluno').style.display='flex'; document.getElementById('nome').readOnly = true; document.getElementById('nome').style.background = "#0F172A"; document.getElementById('nome').style.color = "#F1F5F9"; document.getElementById('nome').style.border = "1px solid #334155"; document.getElementById('nome').placeholder = "NOME COMPLETO"; document.getElementById('lista-nomes-pendentes').style.display='none'; document.getElementById('resultado-cadastro-novo').innerHTML=''; modoPreCadastro = false; let v=document.getElementById('matricula').value.replace(/\D/g,'').padStart(5,'0'); if(["00425","00001","05722"].includes(v)){ document.getElementById("link-master").style.display="flex"; document.getElementById("sep-master").style.display="block"; } if(["00425","00001","05722","05891"].includes(v)){ document.getElementById("link-masterlista").style.display="flex"; document.getElementById("sep-masterlista").style.display="block"; } }
+function fecharCadastroNovo(){ document.getElementById('box-cadastro-novo').style.display='none'; document.getElementById('link-cadastro-novo').style.display='flex'; document.getElementById('link-primeiro').style.display='flex'; document.getElementById('link-novo-aluno').style.display='flex'; document.getElementById('nome').readOnly = true; document.getElementById('nome').style.background = "#0F172A"; document.getElementById('nome').style.color = "#F1F5F9"; document.getElementById('nome').style.border = "1px solid #334155"; document.getElementById('nome').placeholder = "NOME COMPLETO"; document.getElementById('lista-nomes-pendentes').style.display='none'; document.getElementById('resultado-cadastro-novo').innerHTML=''; modoPreCadastro = false; let v=document.getElementById('matricula').value.replace(/\D/g,'').padStart(5,'0'); if(["00425","00001"].includes(v)){ document.getElementById("link-master").style.display="flex"; document.getElementById("sep-master").style.display="block"; } if(["00425","00001","05891"].includes(v)){ document.getElementById("link-masterlista").style.display="flex"; document.getElementById("sep-masterlista").style.display="block"; } }
 
 function abrirNovoAluno(){ fecharPrimeiroAcesso(); fecharCadastroNovo(); fecharMaster(); fecharMasterLista(); modoNovoAluno = true; modoPreCadastro = false; document.getElementById('box-novo-aluno').style.display='block'; document.getElementById('link-novo-aluno').style.display='none'; document.getElementById('link-primeiro').style.display='none'; document.getElementById('link-cadastro-novo').style.display='none'; document.getElementById('link-master').style.display='none'; document.getElementById('link-masterlista').style.display='none'; document.getElementById('sep-master').style.display='none'; document.getElementById('sep-masterlista').style.display='none'; document.getElementById('novaMatricula').value = document.getElementById('matricula').value; document.getElementById('novoNome').value = ""; let cpfEl = document.getElementById('novoCpf'); if(cpfEl) cpfEl.value = ""; let congEl = document.getElementById('novoCongregacao'); if(congEl) congEl.value = ""; 
 
@@ -355,12 +392,12 @@ carregarCongregacoes(); document.getElementById('resultado-novo-aluno').innerHTM
 
 
 
-function fecharNovoAluno(){ document.getElementById('box-novo-aluno').style.display='none'; document.getElementById('link-novo-aluno').style.display='flex'; document.getElementById('link-primeiro').style.display='flex'; document.getElementById('link-cadastro-novo').style.display='flex'; modoNovoAluno = false; let v=document.getElementById('matricula').value.replace(/\D/g,'').padStart(5,'0'); if(["00425","00001","05722"].includes(v)){ document.getElementById("link-master").style.display="flex"; document.getElementById("sep-master").style.display="block"; } if(["00425","00001","05722","05891"].includes(v)){ document.getElementById("link-masterlista").style.display="flex"; document.getElementById("sep-masterlista").style.display="block"; } }
+function fecharNovoAluno(){ document.getElementById('box-novo-aluno').style.display='none'; document.getElementById('link-novo-aluno').style.display='flex'; document.getElementById('link-primeiro').style.display='flex'; document.getElementById('link-cadastro-novo').style.display='flex'; modoNovoAluno = false; let v=document.getElementById('matricula').value.replace(/\D/g,'').padStart(5,'0'); if(["00425","00001"].includes(v)){ document.getElementById("link-master").style.display="flex"; document.getElementById("sep-master").style.display="block"; } if(["00425","00001","05891"].includes(v)){ document.getElementById("link-masterlista").style.display="flex"; document.getElementById("sep-masterlista").style.display="block"; } }
 function abrirMaster(){ fecharPrimeiroAcesso(); fecharCadastroNovo(); fecharNovoAluno(); fecharMasterLista(); document.getElementById('box-master').style.display='block'; document.getElementById('link-primeiro').style.display='none'; document.getElementById('link-cadastro-novo').style.display='none'; document.getElementById('link-novo-aluno').style.display='none'; document.getElementById('link-master').style.display='none'; document.getElementById('link-masterlista').style.display='none'; document.getElementById('sep-master').style.display='none'; document.getElementById('sep-masterlista').style.display='none'; }
-function fecharMaster(){ document.getElementById('box-master').style.display='none'; document.getElementById('link-primeiro').style.display='flex'; document.getElementById('link-cadastro-novo').style.display='flex'; document.getElementById('link-novo-aluno').style.display='flex'; let v=document.getElementById('matricula').value.replace(/\D/g,'').padStart(5,'0'); if(["00425","00001","05722"].includes(v)){ document.getElementById("link-master").style.display="flex"; document.getElementById("sep-master").style.display="block"; } if(["00425","00001","05722","05891"].includes(v)){ document.getElementById("link-masterlista").style.display="flex"; document.getElementById("sep-masterlista").style.display="block"; } }
+function fecharMaster(){ document.getElementById('box-master').style.display='none'; document.getElementById('link-primeiro').style.display='flex'; document.getElementById('link-cadastro-novo').style.display='flex'; document.getElementById('link-novo-aluno').style.display='flex'; let v=document.getElementById('matricula').value.replace(/\D/g,'').padStart(5,'0'); if(["00425","00001"].includes(v)){ document.getElementById("link-master").style.display="flex"; document.getElementById("sep-master").style.display="block"; } if(["00425","00001","05891"].includes(v)){ document.getElementById("link-masterlista").style.display="flex"; document.getElementById("sep-masterlista").style.display="block"; } }
 function abrirMasterLista(){ fecharPrimeiroAcesso(); fecharCadastroNovo(); fecharNovoAluno(); fecharMaster(); document.getElementById('box-masterlista').style.display='block'; document.getElementById('link-primeiro').style.display='none'; document.getElementById('link-cadastro-novo').style.display='none'; document.getElementById('link-novo-aluno').style.display='none'; document.getElementById('link-master').style.display='none'; document.getElementById('link-masterlista').style.display='none'; document.getElementById('sep-master').style.display='none'; document.getElementById('sep-masterlista').style.display='none'; document.getElementById('senhaMasterLista').value=''; document.getElementById('areaFiltroLista').style.display='none'; document.getElementById('statusMasterLista').innerHTML='Digite sua senha master para liberar'; document.getElementById('senhaMasterLista').focus(); }
 
-function fecharMasterLista(){ document.getElementById('box-masterlista').style.display='none'; document.getElementById('link-primeiro').style.display='flex'; document.getElementById('link-cadastro-novo').style.display='flex'; document.getElementById('link-novo-aluno').style.display='flex'; let v=document.getElementById('matricula').value.replace(/\D/g,'').padStart(5,'0'); if(["00425","00001","05722"].includes(v)){ document.getElementById("link-master").style.display="flex"; document.getElementById("sep-master").style.display="block"; } if(["00425","00001","05722","05891"].includes(v)){ document.getElementById("link-masterlista").style.display="flex"; document.getElementById("sep-masterlista").style.display="block"; } }
+function fecharMasterLista(){ document.getElementById('box-masterlista').style.display='none'; document.getElementById('link-primeiro').style.display='flex'; document.getElementById('link-cadastro-novo').style.display='flex'; document.getElementById('link-novo-aluno').style.display='flex'; let v=document.getElementById('matricula').value.replace(/\D/g,'').padStart(5,'0'); if(["00425","00001"].includes(v)){ document.getElementById("link-master").style.display="flex"; document.getElementById("sep-master").style.display="block"; } if(["00425","00001","05891"].includes(v)){ document.getElementById("link-masterlista").style.display="flex"; document.getElementById("sep-masterlista").style.display="block"; } }
 function abrirOrientacoes(){ document.getElementById('modal-orientacoes').classList.add('ativo'); }
 function fecharOrientacoes(){ document.getElementById('modal-orientacoes').classList.remove('ativo'); }
 
@@ -373,7 +410,7 @@ async function validarSenhaMasterLista(){
   if(!masterReal){ status.innerHTML='<span style="color:#ff8a8a">❌ Sua matrícula não existe</span>'; return false; }
   let senhaReal=String(masterReal.Senha||'').trim();
   if(senha.toUpperCase()!==senhaReal.toUpperCase()){ status.innerHTML='<span style="color:#ff8a8a">❌ Senha master incorreta</span>'; document.getElementById('senhaMasterLista').value=''; return false; }
-  if(!["00425","00001","05722","05891"].includes(quem)){ status.innerHTML='<span style="color:#ff8a8a">⛔ Sem permissão</span>'; return false; }
+  if(!["00425","00001","05891"].includes(quem)){ status.innerHTML='<span style="color:#ff8a8a">⛔ Sem permissão</span>'; return false; }
   status.innerHTML='✅ Senha validada - carregando...';
   document.getElementById('areaFiltroLista').style.display='block';
   carregarListaUsuarios();
@@ -788,8 +825,8 @@ document.addEventListener("keydown", e => { if(e.key === "Enter" && document.get
 document.getElementById('nome').addEventListener('input', function(){ if(!modoPreCadastro) return; let termo = this.value.toUpperCase().trim(); if(termo.length < 2){ mostrarListaPendentes(cachePendentes); return; } let filtrados = cachePendentes.filter(x=>{ let n = String(x.Nome||x.C||'').toUpperCase(); let m = String(x.Matricula||x.B||'').toUpperCase(); return n.includes(termo) || m.includes(termo); }); mostrarListaPendentes(filtrados); });
 function selecionarPendente(mat){ document.getElementById('matricula').value = mat; buscarNome(); }
 document.getElementById('tela-AcessoUsuario.html').addEventListener('load', function(){ try{ let doc = this.contentDocument || this.contentWindow.document; if(doc){ let card = doc.querySelector('.card'); if(card){ card.style.margin = '0'; card.style.marginLeft = '0'; } doc.body.style.display = 'block'; doc.body.style.textAlign = 'left'; doc.body.style.padding = '0'; } }catch(e){} });
-const LIBERADOS = ["00425","00001","05722"];
-const LIBERADOS_LISTA = ["00425","00001","05722","05891"];
+const LIBERADOS = ["00425","00001"];
+const LIBERADOS_LISTA = ["00425","00001","05891"];
 document.getElementById('matricula').addEventListener('input', function(){
   let v = this.value.replace(/\D/g,'').padStart(5,'0');
   let lm = document.getElementById('link-master');
@@ -837,7 +874,7 @@ setInterval(()=>{
   try{
     var src = document.getElementById('tela-Cadastro.html').src || "";
     var m = src.match(/v=([\d\.]+)/);
-    var versao = m ? m[1] : "20261125.2.04";
+    var versao = m ? m[1] : "20261125.2.05";
     var el = document.getElementById('versao-display');
     if(el) el.textContent = "v" + versao;
   }catch(e){}
@@ -1351,4 +1388,72 @@ function escolherCongregacao(nome){
   document.getElementById('listaCongregacoes').innerHTML = '';
   document.getElementById('erroCongregacao').style.display='none';
   inp.style.borderColor = '#334155';
+}
+
+async function atualizarSistemaManual(){
+  let btn = document.getElementById('btn-atualizar-sistema');
+  let textoOriginal = btn.innerHTML;
+  btn.innerHTML = '<span style="font-size:20px; line-height:1;">⏳</span> Verificando...';
+  btn.disabled = true;
+
+  try{
+    let r;
+    try{ 
+      r = await fetch('versao.json?v='+Date.now(), {cache:'no-store'}); 
+      if(!r.ok) throw 0; 
+    } catch(e){ 
+      r = await fetch('version.json?v='+Date.now(), {cache:'no-store'}); 
+    }
+    const j = await r.json();
+    let atual = localStorage.getItem('v_sistema');
+
+    if(!atual){
+      localStorage.setItem('v_sistema', j.versao);
+      mostrarMsgAtualizar('✅ Sistema já foi atualizado! Versão: ' + j.versao, 'sucesso');
+      btn.innerHTML = textoOriginal;
+      btn.disabled = false;
+      return;
+    }
+
+    if(atual === j.versao){
+      mostrarMsgAtualizar('✅ Sistema já foi atualizado! Versão: ' + j.versao, 'sucesso');
+      btn.innerHTML = textoOriginal;
+      btn.disabled = false;
+      return;
+    }
+
+    // TEM VERSÃO NOVA - ATUALIZA
+    btn.innerHTML = '<span style="font-size:20px; line-height:1;">⏳</span> Atualizando...';
+    localStorage.setItem('v_sistema', j.versao);
+    if('caches' in window){
+      const ks = await caches.keys();
+      await Promise.all(ks.map(n=>caches.delete(n)));
+    }
+    if('serviceWorker' in navigator){
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(reg=>reg.unregister()));
+    }
+    mostrarMsgAtualizar('✅ Atualizado para versão ' + j.versao + '! Recarregando...', 'sucesso');
+    setTimeout(()=> location.reload(true), 1200);
+
+  }catch(e){
+    mostrarMsgAtualizar('❌ Erro ao verificar atualização. Tenta de novo.', 'erro');
+    btn.innerHTML = textoOriginal;
+    btn.disabled = false;
+  }
+}
+
+function mostrarMsgAtualizar(texto, tipo){
+  let el = document.getElementById('msgAtualizarSistema');
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'msgAtualizarSistema';
+    el.style = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:100007;padding:14px 20px;border-radius:12px;font-weight:800;font-size:13px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,0.4);max-width:90%;';
+    document.body.appendChild(el);
+  }
+  el.textContent = texto;
+  el.style.background = tipo === 'sucesso' ? '#16a34a' : '#dc3545';
+  el.style.color = 'white';
+  el.style.display = 'block';
+  setTimeout(()=>{ el.style.display = 'none'; }, 4000);
 }
