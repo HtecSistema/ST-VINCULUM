@@ -117,7 +117,6 @@ tr:hover{background:#eef6ff; cursor:pointer;}
 
 /* SÓ ESSES 5 E TUDO NA COR DISCRETA */
 #btnPesquisar, #btnLimpar, #btnRelatorio, #btnExcel {
-  display: inline-block !important;
   background: #5a708a !important;
   background-color: #5a708a !important;
   border: 1px solid #5a708a !important;
