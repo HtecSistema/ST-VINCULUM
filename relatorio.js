@@ -972,3 +972,30 @@ function lancarDadosContingente(aluno){
     console.log("Erro ao lançar:", err);
   });
 }
+// ===== ESCONDER DO USUARIO COMUM: CIDADE, STATUS, RELATORIO, EXCEL =====
+function aplicarVisibilidadeFiltros(){
+
+  var mat = String(localStorage.getItem('mat_logada')||'').replace(/\D/g,'').padStart(5,'0');
+  var nome = localStorage.getItem('nome_logado')||'';
+  var ehAdm = isMasterLiberado() || isMasterMat(mat) || isMasterNome(nome);
+  var campoCidade = document.getElementById('buscar');
+  var campoStatus = document.getElementById('fCong');
+  var btnRel = document.getElementById('btnRelatorio');
+  var btnExc = document.getElementById('btnExcel');
+  var btnInfo = document.getElementById('btnBoletimZap');
+  var btnWord = document.getElementById('btnWordDrive');
+  if(btnInfo) btnInfo.style.display = ehAdm ? '' : 'none';
+  if(btnWord) btnWord.style.display = ehAdm ? '' : 'none';
+  if(campoCidade) campoCidade.style.display = ehAdm ? '' : 'none';
+  if(campoStatus) campoStatus.style.display = ehAdm ? '' : 'none';
+  if(btnRel) btnRel.style.display = ehAdm ? '' : 'none';
+  if(btnExc) btnExc.style.display = ehAdm ? '' : 'none';
+  if(!ehAdm){
+    if(campoCidade) campoCidade.value='';
+    if(campoStatus) campoStatus.value='';
+  }
+  var caixa = document.querySelector('.filtros-busca');
+  if(caixa) caixa.style.gridTemplateColumns = ehAdm ? '' : 'repeat(2, 1fr)';
+}
+document.addEventListener('DOMContentLoaded', aplicarVisibilidadeFiltros);
+setInterval(aplicarVisibilidadeFiltros, 1000);
