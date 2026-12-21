@@ -89,7 +89,7 @@ td.r{text-align:right}
     <button class="tab ativo" id="tabAmbas" onclick="setModo('ambas')">📊 Cadastros e Testes</button>
     <button class="tab" id="tabDados" onclick="setModo('dados')">📘 So Inscritos</button>
     <button class="tab" id="tabRel" onclick="setModo('rel')">📕 Resultado Geral</button>
-    <button class="tab" id="tabFalta" onclick="setModo('falta')">🔴 Desistente</button>
+    <button class="tab" id="tabFalta" onclick="setModo('falta')">🔴 Link Antigo</button>
     <button class="tab" id="tabRecup" onclick="setModo('recup')">🟠 Recuperação</button>
     <button class="tab" id="tabAprov" onclick="setModo('aprov')">✅ Aprovado</button>
     <button class="tab" id="tabAtivo" onclick="setModo('ativo')">🟢 Ativo</button>
@@ -256,7 +256,7 @@ function render(linhas){
     else if(x.statusAprovacao==='APROVADO'){ badge='<span class="badge green">✓ APROVADO</span>'; }
     else if(x.statusAprovacao==='RECUPERACAO'){ badge='<span class="badge" style="background:#fff7ed;color:#ea580c;border-color:#fed7aa">🟠 RECUPERAÇÃO</span>'; }
     else if(x.statusAprovacao==='PENDENTE'){ badge='<span class="badge gray">⏳ PENDENTE 60-69</span>'; }
-    else if(!x.emDados && Number(x.qtdTestes ?? x.qtd ?? x.totalTestes ?? 0) < 52){ badge='<span class="badge red">🔴 Desistente</span>'; cls=' class="falta"'; }
+    else if(!x.emDados && Number(x.qtdTestes ?? x.qtd ?? x.totalTestes ?? 0) < 52){ badge='<span class="badge red">🔴 Link Antigo</span>'; cls=' class="falta"'; }
     else { badge='<span class="badge green">✓ ATIVO</span>'; }
     const checked = SELECIONADOS.has(x.mat) ? 'checked' : '';
     const selCls = SELECIONADOS.has(x.mat) ? ' sel' : '';
