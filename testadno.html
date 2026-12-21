@@ -90,6 +90,9 @@ td.r{text-align:right}
     <button class="tab" id="tabDados" onclick="setModo('dados')">📘 Cadastro Vinculum</button>
     <button class="tab" id="tabRel" onclick="setModo('rel')">📕 Resultado Geral</button>
     <button class="tab" id="tabFalta" onclick="setModo('falta')">🔴 Desistente</button>
+    <button class="tab" id="tabRecup" onclick="setModo('recup')">🟠 Recuperação</button>
+    <button class="tab" id="tabAprov" onclick="setModo('aprov')">✅ Aprovado</button>
+    <button class="tab" id="tabAtivo" onclick="setModo('ativo')">🟢 Ativo</button>
   </div>
   <div class="scroll" style="margin-top:10px">
     <table>
@@ -126,7 +129,7 @@ let listaDados=[], listaRel=[], modo='ambas';
 let _CONG_SELECIONADA = '';
 let SELECIONADOS = new Map();
 let LINHAS_ATUAIS = [];
-function setModo(m){ modo=m; SELECIONADOS.clear(); document.getElementById('selAll').checked=false; atualizarContador(); document.querySelectorAll('.tab').forEach(b=>b.classList.remove('ativo')); document.getElementById(m==='ambas'?'tabAmbas':m==='dados'?'tabDados':m==='rel'?'tabRel':'tabFalta').classList.add('ativo'); aplicarFiltro(); window.scrollTo({top:0,behavior:'smooth'}); }
+function setModo(m){ modo=m; SELECIONADOS.clear(); document.getElementById('selAll').checked=false; atualizarContador(); document.querySelectorAll('.tab').forEach(b=>b.classList.remove('ativo')); document.getElementById(m==='ambas'?'tabAmbas':m==='dados'?'tabDados':m==='rel'?'tabRel':m==='recup'?'tabRecup':m==='aprov'?'tabAprov':m==='ativo'?'tabAtivo':'tabFalta').classList.add('ativo'); aplicarFiltro(); window.scrollTo({top:0,behavior:'smooth'}); }
 async function carregar(forcar){
   document.getElementById('status').textContent='Carregando...'; document.getElementById('pbar').style.width='30%';
   document.getElementById('tbody').innerHTML='<tr><td colspan="8" style="text-align:center;padding:20px;color:#64748b">Carregando...</td></tr>';
@@ -211,6 +214,9 @@ function aplicarFiltro(){
     if(modo==='dados' && !soDados) continue;
     if(modo==='rel' && soDados) continue;
     if(modo==='falta' && !falta) continue;
+    if(modo==='recup' && x.statusAprovacao!=='RECUPERACAO') continue;
+    if(modo==='aprov' && x.statusAprovacao!=='APROVADO') continue;
+    if(modo==='ativo' && !(x.emDados && !soDados)) continue;
     if(fStatus==='falta' && !falta) continue;
     if(fStatus==='ambos' && falta) continue;
     if(fMat && !x.mat.includes(fMat)) continue;
