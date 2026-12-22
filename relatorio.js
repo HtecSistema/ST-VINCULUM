@@ -277,7 +277,8 @@ function render(listaComCab){
 
 function filtrar(){
   var termo=semAcentoJS(document.getElementById('buscar').value);
-  var fCong=semAcentoJS(document.getElementById('fCong').value);
+  var fCongBruto=document.getElementById('fCong').value;
+  var fCong=semAcentoJS(fCongBruto);
   var fNome=semAcentoJS(document.getElementById('fNome').value);
   var fMat=semAcentoJS(document.getElementById('fMatr').value);
   var matCert=semAcentoJS(document.getElementById('inputMatricula').value);
@@ -285,7 +286,19 @@ function filtrar(){
   if(!lista || lista.length<2){ lista = ATUAL; if(!lista || lista.length<2) return; }
   var cab=lista[0]; var corpo=lista.slice(1);
   if(termo) corpo=corpo.filter(function(r){ return semAcentoJS(r[1]).indexOf(termo)!=-1 || semAcentoJS(r[2]).indexOf(termo)!=-1; });
-  if(fCong) corpo=corpo.filter(function(r){ return semAcentoJS(r[15]||'').indexOf(fCong)!=-1 || semAcentoJS(r[1]).indexOf(fCong)!=-1; });
+
+  var mFalta = fCong.match(/FALTA\s*(\d+)/);
+  if(mFalta){
+    var limite = parseInt(mFalta[1]);
+    corpo=corpo.filter(function(r){
+      var st = semAcentoJS(r[15]||'');
+      var m = st.match(/FALTA\s*(\d+)/);
+      return m && parseInt(m[1]) <= limite;
+    });
+  } else if(fCong){
+    corpo=corpo.filter(function(r){ return semAcentoJS(r[15]||'').indexOf(fCong)!=-1 || semAcentoJS(r[1]).indexOf(fCong)!=-1; });
+  }
+
   if(fNome) corpo=corpo.filter(function(r){ var nome=semAcentoJS(r[2]); return nome.indexOf(fNome)!=-1 || nome.split(' ').some(function(p){return p.startsWith(fNome)}); });
   if(fMat) corpo=corpo.filter(function(r){ var mat=semAcentoJS(r[4]); var mat5=("00000"+(r[4]||"").replace(/\D/g,'')).slice(-5); return mat.indexOf(fMat)!=-1 || mat5.indexOf(fMat)!=-1 || semAcentoJS(r[2]).indexOf(fMat)!=-1; });
   if(matCert) corpo=corpo.filter(function(r){ var mat=semAcentoJS(r[4]); var mat5=("00000"+(r[4]||"").replace(/\D/g,'')).slice(-5); return mat.indexOf(matCert)!=-1 || mat5.indexOf(matCert)!=-1; });
@@ -972,6 +985,7 @@ function lancarDadosContingente(aluno){
     console.log("Erro ao lançar:", err);
   });
 }
+
 // ===== ESCONDER DO USUARIO COMUM: CIDADE, STATUS, RELATORIO, EXCEL =====
 function aplicarVisibilidadeFiltros(){
 
