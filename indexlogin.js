@@ -1231,9 +1231,8 @@ async function abrirEsqueciSenhaNovoContinuar(mat, nomeTopo){
 
   document.getElementById('modal-novo').classList.add('ativo');
   document.getElementById('box-novo-aluno').style.display='block';
-
+  carregarCongregacoes();
   let nomeReal = String(achado.Nome||achado.NOME||nomeTopo).toUpperCase();
-
   document.getElementById('novaMatricula').value = mat;
   document.getElementById('novaMatricula').disabled = true;
   document.getElementById('novaMatricula').style.opacity = "1";
