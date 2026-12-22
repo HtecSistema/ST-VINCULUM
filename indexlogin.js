@@ -796,6 +796,14 @@ function abrir(pagina, botao, titulo){
   let alvo = document.getElementById('frame-'+pagina);
   if(alvo){
     alvo.classList.add('ativa');
+    if(pagina === 'TesteDiscipulado.html'){
+      try{
+        let ifr = document.getElementById('tela-TesteDiscipulado.html');
+        if(ifr && ifr.contentWindow && ifr.contentWindow.abrirTeste52){
+          ifr.contentWindow.abrirTeste52();
+        }
+      }catch(e){}
+    }
     jaEnviou = false;
     setTimeout(enviarParaForm, 200);
     if(pagina === 'Cadastro.html'){
