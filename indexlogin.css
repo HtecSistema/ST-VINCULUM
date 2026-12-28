@@ -193,3 +193,12 @@ button.menu-btn.ativo{background:#3B82F6; color:white; border-color:#3B82F6; box
   opacity:1;
   cursor:default;
 }
+
+/* QUADRO INTEIRO NO CELULAR */
+@media (max-width:768px){
+  #sistema{height:100dvh;}
+  #conteudo-direita{padding:8px; min-height:0;}
+  .barra-topo-conteudo{margin-bottom:8px; flex-shrink:0;}
+  .tela-frame{min-height:0;}
+  #conteudo-direita iframe{height:100%; min-height:0;}
+}
