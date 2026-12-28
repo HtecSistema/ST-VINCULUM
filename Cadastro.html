@@ -18,9 +18,9 @@ fetch('version.json?v='+Date.now(), {cache:'no-store'})
   }
 }).catch(()=>{});
 </script>
-<script src="auth.js?v=20261125.2.06"></script>
+<script src="auth.js?v=20261125.2.04"></script>
 <title>TDCadastro</title>
-<link rel="stylesheet" href="style.css?v=20261125.2.06">
+<link rel="stylesheet" href="style.css?v=20261125.2.04">
 </head>
 <body>
 
@@ -77,15 +77,15 @@ fetch('version.json?v='+Date.now(), {cache:'no-store'})
   <div><label>NOME DA CONGREGAÇAO *</label><div class="combo-wrap" id="wrap_Congregacao"><input id="Congregacao" class="combo-input"><div class="combo-arrow">▼</div><div class="combo-list" id="list_Congregacao"></div></div></div>
 </div>
 <div class="grid" style="grid-template-columns:0.8fr 1.6fr;margin-top:10px">
-  <div><label>NASCIMENTO * <span id="idadeDisplay"></span></label><input id="Nascimento" type="date"></div>
+<div><label>NASCIMENTO * <span id="idadeDisplay"></span></label><input id="Nascimento" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" oninput="formatarData(this)"></div>
   <div><label>NOME DA MAE</label><input id="Mae"></div>
 </div>
 
 <div class="form-section"><div class="section-title">DADOS PESSOAIS E ECLESIASTICOS</div>
 <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:10px"><div><label>SITUACAO CONJUGAL *</label><div class="combo-wrap" id="wrap_SitConjugal"><input id="SitConjugal" class="combo-input"><div class="combo-arrow">▼</div><div class="combo-list" id="list_SitConjugal"></div></div></div><div><label>CONJUGE</label><input id="Conjuge"></div></div>
-<div class="grid" style="grid-template-columns:1fr 1fr;margin-top:10px"><div><label>DATA CASAMENTO</label><input id="DataCasamento" type="date"></div><div><label>CURSO TEOLOGICO *</label><div class="combo-wrap" id="wrap_Cteologico"><input id="Cteologico" class="combo-input"><div class="combo-arrow">▼</div><div class="combo-list" id="list_Cteologico"></div></div></div></div>
+<div class="grid" style="grid-template-columns:1fr 1fr;margin-top:10px"><div><label>DATA CASAMENTO</label><input id="DataCasamento" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" oninput="formatarData(this)"></div><div><label>CURSO TEOLOGICO *</label><div class="combo-wrap" id="wrap_Cteologico"><input id="Cteologico" class="combo-input"><div class="combo-arrow">▼</div><div class="combo-list" id="list_Cteologico"></div></div></div></div>
 <div class="grid" style="grid-template-columns:1.3fr 1.3fr;margin-top:10px"><div><label>GRAU</label><div class="combo-wrap" id="wrap_GrauCurso"><input id="GrauCurso" class="combo-input"><div class="combo-arrow">▼</div><div class="combo-list" id="list_GrauCurso"></div></div></div><div><label>ANDAMENTO DO CURSO</label><div class="combo-wrap" id="wrap_Andamento"><input id="Andamento" class="combo-input"><div class="combo-arrow">▼</div><div class="combo-list" id="list_Andamento"></div></div></div></div>
-<div class="grid" style="grid-template-columns:1fr 1fr;margin-top:10px"><div><label>DATA TERMINO</label><input id="DataTermino" type="date"></div><div><label>RG</label><input id="RG" readonly style="background:#e2e8f0"></div></div>
+<div class="grid" style="grid-template-columns:1fr 1fr;margin-top:10px"><div><label>DATA TERMINO</label><input id="DataTermino" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" oninput="formatarData(this)"></div><div><label>RG</label><input id="RG" readonly style="background:#e2e8f0"></div></div>
 
 
 <div class="grid" style="grid-template-columns:0.7fr 0.7fr 0.7fr;margin-top:10px"><div><label>MEMBRO *</label><div class="combo-wrap" id="wrap_BatizadoAgua"><input id="BatizadoAgua" class="combo-input"><div class="combo-arrow">▼</div><div class="combo-list" id="list_BatizadoAgua"></div></div></div><div><label>BT ESPIRITO SANTO *</label><div class="combo-wrap" id="wrap_EspSanto"><input id="EspSanto" class="combo-input"><div class="combo-arrow">▼</div><div class="combo-list" id="list_EspSanto"></div></div></div><div><label>F ECLESIASTICA *</label><div class="combo-wrap" id="wrap_TFunEclesiastica"><input id="TFunEclesiastica" class="combo-input"><div class="combo-arrow">▼</div><div class="combo-list" id="list_TFunEclesiastica"></div></div></div></div>
