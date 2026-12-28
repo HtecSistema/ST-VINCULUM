@@ -43,10 +43,3 @@ input:not(#Email),.combo-input{width:100%;padding:7px 8px;border:1.5px solid #D3
   body{padding-bottom:210px !important}
 }
 
-#Nascimento,
-#DataCasamento{
-  font-size:16px !important;
-  padding:12px 8px !important;
-  height:33px !important;
-  font-weight:700 !important;
-}
