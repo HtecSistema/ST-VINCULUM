@@ -250,6 +250,12 @@ function render(listaComCab){
   corpo.forEach(function(r,i){
     var tr=document.createElement('tr'); 
     tr.id='row-'+(i+1);
+    // REGRA 4+ ABAIXO DE 70: NAO MOSTRA APROVADO NA LISTA
+    try{
+      var detLinha = JSON.parse(r[17]||'{}');
+      var repLinha = ciclosParaRepetir(detLinha);
+      if(repLinha.length){ r = r.slice(); r[15] = 'PENDENTE - CICLO 0'+repLinha[0].ciclo; }
+    }catch(e){}
     var statusLinha = semAcentoJS(r[15]||'');
     if(statusLinha.indexOf('APROVADO')!==-1){
       tr.style.backgroundColor = '#d1fae5';
@@ -358,6 +364,9 @@ function gerarBoletim(){
   var bloqueado = false;
   if(!ehAprovado){ if(totalNAReal>0) bloqueado=true; else if(totalFeitosReal<52) bloqueado=true; else if(mediaReal>0 && mediaReal<70) bloqueado=true; }
   if(totalNAReal==0 && totalFeitosReal>=52 && mediaReal>=70) bloqueado=false;
+  var repetir=ciclosParaRepetir(a);
+  if(repetir.length) bloqueado=true;
+
 
 function formatNota(n, nRec){
   if(n===undefined) return {nota:'', obs:''};
@@ -429,7 +438,7 @@ for(var i=1;i<=13;i++){
  html+='<tr style="height:14px; line-height:1"><td style="text-align:center; background:#fff; border:1px solid '+BORDA+'">'+(i<10?'0'+i:i)+'</td><td style="background:#fff; border:1px solid '+BORDA+'">Teste '+(i<10?'0'+i:i)+'</td><td style="text-align:center; background:#fff; border:1px solid '+BORDA+'">'+f1.nota+'</td><td style="text-align:center; background:#fff; border:1px solid '+BORDA+'">'+f1.obs+'</td><td style="background:#fff; border:1px solid '+BORDA+'">Teste '+(i<10?'0'+i:i)+'</td><td style="text-align:center; background:#fff; border:1px solid '+BORDA+'">'+f2.nota+'</td><td style="text-align:center; background:#fff; border:1px solid '+BORDA+'">'+f2.obs+'</td><td style="background:#fff; border:1px solid '+BORDA+'">Teste '+(i<10?'0'+i:i)+'</td><td style="text-align:center; background:#fff; border:1px solid '+BORDA+'">'+f3.nota+'</td><td style="text-align:center; background:#fff; border:1px solid '+BORDA+'">'+f3.obs+'</td><td style="background:#fff; border:1px solid '+BORDA+'">Teste '+(i<10?'0'+i:i)+'</td><td style="text-align:center; background:#fff; border:1px solid '+BORDA+'">'+f4.nota+'</td><td style="text-align:center; background:#fff; border:1px solid '+BORDA+'">'+f4.obs+'</td></tr>'; }
   html+='<tr style="background:'+AZUL_CLARINHO+'; font-weight:900; color:#000"><td colspan="2" style="text-align:center; background:'+AZUL_CLARINHO+'; color:#000; border:1px solid '+BORDA+'">Total Pontos</td><td style="text-align:center; background:'+AZUL_CLARINHO+'; color:#000; border:1px solid '+BORDA+'">'+totalC1+'</td><td style="background:'+AZUL_CLARINHO+'; border:1px solid '+BORDA+'"></td><td style="background:'+AZUL_CLARINHO+'; border:1px solid '+BORDA+'"></td><td style="text-align:center; background:'+AZUL_CLARINHO+'; color:#000; border:1px solid '+BORDA+'">'+totalC2+'</td><td style="background:'+AZUL_CLARINHO+'; border:1px solid '+BORDA+'"></td><td style="background:'+AZUL_CLARINHO+'; border:1px solid '+BORDA+'"></td><td style="text-align:center; background:'+AZUL_CLARINHO+'; color:#000; border:1px solid '+BORDA+'">'+totalC3+'</td><td style="background:'+AZUL_CLARINHO+'; border:1px solid '+BORDA+'"></td><td style="background:'+AZUL_CLARINHO+'; border:1px solid '+BORDA+'"></td><td style="text-align:center; background:'+AZUL_CLARINHO+'; color:#000; border:1px solid '+BORDA+'">'+totalC4+'</td><td style="background:'+AZUL_CLARINHO+'; border:1px solid '+BORDA+'"></td></tr></table>';
   html+='<div style="font-size:8px; margin-top:4px"><b>Legenda:</b> NA -> Nota não Atingida | Total: '+a.totalFeitos+'/52 | Pend: '+a.totalPend+' | 100% Real</div>';
-  if(bloqueado){ html+='<div style="margin-top:8px; background:#f8d7da; color:#721c24; padding:8px; border:1px solid #f5c6cb; text-align:center; font-weight:900">⛔ PENDENTE - '+(a.totalNA>0? a.totalNA+' nota(s) <70 (NA)' : a.totalFeitos<52? 'Faltam '+(52-a.totalFeitos)+' testes' : 'Média <70')+' - NÃO PODE IMPRIMIR CERTIFICADO</div>'; } else { html+='<div style="margin-top:8px; background:#d4edda; color:#155724; padding:8px; border:1px solid #c3e6cb; text-align:center; font-weight:900">✅ APROVADO - Média '+sf(a.mediaGeral)+'</div>'; }
+  if(bloqueado){ html+='<div style="margin-top:8px; background:#f8d7da; color:#721c24; padding:8px; border:1px solid #f5c6cb; text-align:center; font-weight:900">⛔ PENDENTE - '+(repetir.length? textoRepetirCiclo(a).join(' | ') : a.totalNA>0? a.totalNA+' nota(s) <70 (NA)' : a.totalFeitos<52? 'Faltam '+(52-a.totalFeitos)+' testes' : 'Média <70')+' - NÃO PODE IMPRIMIR CERTIFICADO</div>'; } else { html+='<div style="margin-top:8px; background:#d4edda; color:#155724; padding:8px; border:1px solid #c3e6cb; text-align:center; font-weight:900">✅ APROVADO - Média '+sf(a.mediaGeral)+'</div>'; }
   html+='</div></div></div>';
   var botoes = `<div class="no-print" style="display:flex; gap:8px; flex-wrap:nowrap; justify-content:center"><button onclick="window.print()" style="flex:1; min-width:0; height:44px; background:#0d6efd; color:#fff; border:0; border-radius:8px; font-weight:900; font-size:11px">🖨 IMPRIMIR</button><button onclick="enviarPdfZap()" style="flex:1; min-width:0; height:44px; background:#25D366; color:#fff; border:0; border-radius:8px; font-weight:900; font-size:11px">📄 PDF + ZAP</button><button onclick="enviarBoletimZap()" style="flex:1; min-width:0; height:44px; background:#128C7E; color:#fff; border:0; border-radius:8px; font-weight:900; font-size:11px">📱 TEXTO ZAP</button><button onclick="document.getElementById('modalBoletim').remove()" style="flex:1; min-width:0; height:44px; background:#6c757d; color:#fff; border:0; border-radius:8px; font-weight:900; font-size:11px">FECHAR</button></div>`;
 
@@ -470,6 +479,49 @@ function listarPendentesNA(a){
     }
   }
   return lista;
+}
+
+// ===== REGRA: 4+ NOTAS ORIGINAIS <70 NO CICLO = REPETE O CICLO TODO =====
+// So libera quando os 13 testes refeitos (Obs) estiverem todos >=70.
+// Faltou um na Obs, ou um abaixo de 70, continua pendente. Qualquer ciclo.
+function ciclosParaRepetir(a){
+  var lista=[];
+  for(var ciclo=1;ciclo<=4;ciclo++){
+    var obj=a['c'+ciclo]||{};
+    var objRec=a['c'+ciclo+'_rec']||{};
+    var qtdAbaixo=0;
+    for(var i=1;i<=13;i++){
+      var v=obj[i];
+      if(v===undefined || v==='' || v===null) continue;
+      if(parseFloat(v)<70) qtdAbaixo++;
+    }
+    if(qtdAbaixo<4) continue;
+    // JA REFEZ OS 13 TODOS COM >=70 NA OBS?
+    var refezTudo=true;
+    for(var j=1;j<=13;j++){
+      var r=objRec[j];
+      if(r===undefined || r==='' || r===null || parseFloat(r)<70){ refezTudo=false; break; }
+    }
+    if(!refezTudo) lista.push({ciclo:ciclo, qtd:qtdAbaixo});
+  }
+  return lista;
+}
+
+function textoRepetirCiclo(a){
+  return ciclosParaRepetir(a).map(function(c){
+    var objRec=a['c'+c.ciclo+'_rec']||{};
+    var faltam=0;
+    for(var j=1;j<=13;j++){
+      var r=objRec[j];
+      if(r===undefined || r==='' || r===null || parseFloat(r)<70) faltam++;
+    }
+
+    var txtRefazer;
+    if(faltam>=13) txtRefazer='precisa refazer todo o ciclo';
+    else if(faltam==1) txtRefazer='precisa refazer 1 teste do ciclo';
+    else txtRefazer='precisa refazer '+faltam+' testes do ciclo';
+    return 'Ciclo 0'+c.ciclo+': há '+c.qtd+' notas abaixo de 70 - '+txtRefazer;
+      });
 }
 
 
@@ -621,12 +673,15 @@ async function gerarCertificado(){
   } 
   var a=DETALHE; 
 
-  if(a.totalNA>0 || a.totalFeitos<52 || a.mediaGeral<70){ 
+  var repetirCert=ciclosParaRepetir(a);
+  if(repetirCert.length || a.totalNA>0 || a.totalFeitos<52 || a.mediaGeral<70){ 
     var motivo='';
     var partes=[];
-    if(a.totalNA>0) partes.push(a.totalNA+' nota(s) <70');
+    textoRepetirCiclo(a).forEach(function(t){ partes.push(t); });
+    if(!repetirCert.length && a.totalNA>0) partes.push(a.totalNA+' nota(s) <70');
     if(a.totalFeitos<52) partes.push((52-a.totalFeitos)+' teste(s) faltando');
-    if(partes.length>0) motivo = partes.join(' e ');
+    if(repetirCert.length) motivo = (repetirCert.length>1?'Pendências':'Pendência')+'<br>'+partes.join('<br>');
+    else if(partes.length>0) motivo = partes.join(' e ');
     else motivo='Média '+a.mediaGeral.toFixed(2)+' <70';
     modalCertificado(motivo, a.nome);
     return; 
@@ -766,15 +821,16 @@ function modalCertificado(motivo, nomeAluno){
   m = m.replace(/nota\(s\)\s*menor do que 70/gi, 'Teste(s) com notas insuficiente');
   document.body.insertAdjacentHTML('beforeend', `
   <div id="modalCert" style="position:fixed;inset:0;background:rgba(15,23,42,.65);backdrop-filter:blur(3px);z-index:9999999;display:flex;align-items:center;justify-content:center;padding:16px">
-    <div style="background:#fff;width:100%;max-width:420px;border-radius:16px;padding:26px 24px;text-align:left;box-shadow:0 20px 60px rgba(0,0,0,.35);border:1px solid #e2e8f0;animation:pop .18s ease">
+    <div style="background:#fff;width:100%;max-width:500px;border-radius:16px;padding:26px 24px;text-align:left;box-shadow:0 20px 60px rgba(0,0,0,.35);border:1px solid #e2e8f0;animation:pop .18s ease">
       <div style="color:#dc3545;font-weight:900;font-size:19px;margin-bottom:12px;text-align:center">Atenção</div>
       <div style="font-weight:800;font-size:15px;color:#111827;margin-bottom:10px;text-align:center">Desculpe, certificado indisponível</div>
       <div style="background:#fef2f2;border-left:4px solid #dc3545;padding:10px 12px;border-radius:8px;margin-bottom:12px;font-size:13px;color:#7f1d1d">
         Motivo: <b style="color:#991b1b">${m}</b>
+        <div style="margin-top:8px;font-size:13px;color:#7f1d1d">Para identificar melhor, veja o seu boletim</div>
       </div>
       <div style="font-size:13.5px;color:#334155;line-height:1.5;text-align:left">
-        Caríssimo aluno, <b style="color:#111827">${String(nomeAluno||'').toUpperCase()}</b>, por gentileza, finalize seu curso.<br><br>
-        Para acesso ao certificado é necessário que todos os dados cadastrais e testes sejam completos.
+        Caríssimo aluno<br><b style="color:#111827">${String(nomeAluno||'').toUpperCase()}</b><br>Por gentileza, finalize seu curso.<br><br>
+        Para acesso ao certificado é necessário que todos os dados cadastrais e testes estejam completos.
       </div>
       <div style="margin-top:20px;display:flex;justify-content:center;gap:12px">
         <button onclick="gerarBoletim();document.getElementById('modalCert').remove()" style="background:#1e3a8a;color:#fff;border:0;border-radius:22px;padding:11px 0;width:125px;font-weight:800;font-size:10px;cursor:pointer">Ver Boletim</button>
