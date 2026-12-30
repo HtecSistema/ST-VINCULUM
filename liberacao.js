@@ -1,6 +1,9 @@
-// const URL_WEBAPP = "https://script.google.com/macros/s/AKfycbxLXw-nu5oXXtjE8HKik_W_bbT9CGjTNJWw-dUm4wWYv-hjcz1dOhMHLxoUTRHGJA3D0A/exec"; // PRINCIPAL - DADOS
-const URL_WEBAPP = "https://script.google.com/macros/s/AKfycbz2phEY97FZOsloQriNH9i0cWQ0Qex0PAr02jbL18qZHjHwnTtOB4tRcwJRIQbHjMYC/exec"; // PRINCIPAL - DADOS
+
+
+const URL_WEBAPP = "https://script.google.com/macros/s/AKfycbxLXw-nu5oXXtjE8HKik_W_bbT9CGjTNJWw-dUm4wWYv-hjcz1dOhMHLxoUTRHGJA3D0A/exec"; // PRINCIPAL - DADOS
+const URL_BUSCAR = "https://script.google.com/macros/s/AKfycbz2phEY97FZOsloQriNH9i0cWQ0Qex0PAr02jbL18qZHjHwnTtOB4tRcwJRIQbHjMYC/exec"; // BUSCAR - TCiclos RelTodos
 const URL_LOG = "https://script.google.com/macros/s/AKfycbxAwYpt5cBWB3IMmQ1nfZUKew4WUhP2DFGc_bPdFOqoxQlqqM2c9CQBR2XoS8ku0ORSBg/exec"; // NOVA - LibC
+
 
 let allDados=[]; let dadosVisiveis=[]; let progressoInterval=null; let progresso=0;
 let idxSelecionado=-1;
@@ -445,7 +448,7 @@ function gerar(){
   iniciarProgressoFake(ciclo);
   let agora=new Date().toLocaleString('pt-BR');
   let s=document.createElement('script');
-  s.src=URL_WEBAPP+"?action=executarliberacao&data="+encodeURIComponent(agora)+"&ciclo="+encodeURIComponent(ciclo)+"&callback=mostraResultado&t="+Date.now();
+  s.src=URL_BUSCAR+"?action=executarliberacao&data="+encodeURIComponent(agora)+"&ciclo="+encodeURIComponent(ciclo)+"&callback=mostraResultado&t="+Date.now();
   s.onerror = function(){
     setProgresso(0,'ERRO');
     document.getElementById('msg').innerText='ERRO: Apps Script não respondeu';
